@@ -7,93 +7,74 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<title>Private room — NodeTray</title>
+<title>Our space — NodeTray</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="nav">
-  <a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a>
-  <a class="btn secondary small" href="app.html">← Your dates</a>
-</header>
-<main class="roomwrap" id="room"><div class="muted" style="text-align:center;padding:60px 0">Opening your room…</div></main>
+<header class="nav"><a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a><a class="btn secondary small" href="app.html">← Back</a></header>
+<main class="wrap" id="hub"><div class="muted" style="text-align:center;padding:60px 0">Opening your space…</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="nt.js"></script>
 <script>
 (async function(){
-  var root=document.getElementById('room');
-  function fail(t,s){root.innerHTML='<div class="card" style="margin:40px auto"><h1>'+NT.esc(t)+'</h1><p class="muted">'+NT.esc(s)+'</p><a class="btn primary wide" href="app.html">Back to your dates</a></div>'}
+  var root=document.getElementById('hub'),E=NT.esc;
+  function fail(t,s){root.innerHTML='<div class="card" style="margin:40px auto"><h1>'+E(t)+'</h1><p class="muted">'+E(s)+'</p><a class="btn primary wide" href="app.html">Back</a></div>'}
   if(!NT.configured()) return fail('Not connected yet','Add your Supabase details to config.js.');
   var session=await NT.requireSession(); if(!session) return;
-  var me=session.user.id, id=new URLSearchParams(location.search).get('id')||'';
-  if(!/^[0-9a-fA-F-]{36}$/.test(id)) return fail('Room not found','This link does not lead to a room.');
-
-  var r=await sb.from('rooms').select('id,host_id,guest_id,activity,created_at,ended_at').eq('id',id).maybeSingle();
-  if(r.error||!r.data) return fail('Room not found','This room does not exist, or it is not yours.');
-  var room=r.data, partnerId=room.host_id===me?room.guest_id:room.host_id;
-  var pr=await sb.from('profiles').select('id,full_name,avatar_url').in('id',[me,partnerId]);
-  var profs={};(pr.data||[]).forEach(function(p){profs[p.id]=p});
-  var mine=profs[me]||{full_name:'You'}, partner=profs[partnerId]||{full_name:'Your date'};
-  var partnerHere=false, ch=null;
-
-  function tile(p,label,here){
-    var d=document.createElement('div');d.className='person';
-    if(p.avatar_url){var i=document.createElement('img');i.src=p.avatar_url;i.alt='';i.onerror=function(){i.remove();var b=document.createElement('div');b.className='big';b.textContent=(p.full_name||'?')[0].toUpperCase();d.prepend(b)};d.appendChild(i)}
-    else{var b=document.createElement('div');b.className='big';b.textContent=((p.full_name||'?').trim()[0]||'?').toUpperCase();d.appendChild(b)}
-    var n=document.createElement('span');n.className='personname';n.textContent=label;d.appendChild(n);
-    if(here!==null){var h=document.createElement('span');h.className='here'+(here?' on':'');h.textContent=here?'● Here':'Not here yet';d.appendChild(h)}
-    return d;
+  var me=session.user.id,id=new URLSearchParams(location.search).get('id')||'';
+  if(!/^[0-9a-fA-F-]{36}$/.test(id)) return fail('Not found','This link does not lead to a space.');
+  var r=await sb.from('rooms').select('id,host_id,guest_id,created_at').eq('id',id).maybeSingle();
+  if(r.error||!r.data) return fail('Not found','This space does not exist, or it is not yours.');
+  var room=r.data,pid=room.host_id===me?room.guest_id:room.host_id;
+  var pr=await sb.from('profiles').select('id,full_name,avatar_url').in('id',[me,pid]),P={};(pr.data||[]).forEach(function(p){P[p.id]=p});
+  var mine=P[me]||{full_name:'You'},her=P[pid]||{full_name:'Your date'},pfirst=(her.full_name||'Your date').split(' ')[0];
+  var dates=[],here=false,pick='talk',when='',note='',ch;
+  var QS=['What small moment from this week made you smile?','What does a perfect lazy Sunday look like for you?','What is something you are quietly proud of?','Which place in the world do you want to see with someone?','What song takes you straight back to a memory?','What is your favourite way to be comforted?','What did you want to be when you were ten?','What is the kindest thing a stranger has done for you?','What would you cook for me, and why that dish?','What is something you have never told anyone you wanted to try?','What makes you feel truly understood?','Which three words would your best friend use for you?','What is a tradition you would love to start with someone?','What is one thing you are looking forward to?'];
+  function fmt(t){return new Date(t).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+  function trail(d){var l=(d.activities&&d.activities.length?d.activities:[d.activity]);return l.map(function(k){var a=NT.ACT[k]||NT.ACT.talk;return a.icon+' '+a.label}).join(' → ')}
+  async function load(){var q=await sb.from('dates').select('*').eq('room_id',id).order('created_at',{ascending:false});dates=q.data||[];render()}
+  async function upd(did,patch){var u=await sb.from('dates').update(patch).eq('id',did);if(u.error)NT.toast(NT.errMsg(u.error));else load()}
+  async function create(startNow){
+    var row={room_id:id,created_by:me,activity:pick,note:note.trim()||null};
+    if(startNow){row.started_at=new Date().toISOString();row.activities=[pick]}
+    else if(when){row.scheduled_for=new Date(when).toISOString()}
+    var i=await sb.from('dates').insert(row);if(i.error)return NT.toast(NT.errMsg(i.error));
+    when='';note='';NT.toast(startNow?'Your date has started.':'Date planned.');load();
   }
-
+  function card(cls,html){var d=document.createElement('section');d.className=cls;d.innerHTML=html;root.appendChild(d);return d}
   function render(){
-    var ended=!!room.ended_at;
     root.innerHTML='';
-    var people=document.createElement('div');people.className='people';
-    people.appendChild(tile(mine,'You',ended?null:true));
-    people.appendChild(tile(partner,(partner.full_name||'Your date').split(' ')[0],ended?null:partnerHere));
-    root.appendChild(people);
-
-    var t=document.createElement('div');t.className='roomtitle';t.textContent=ended?'This date has ended':'A little time, just for two.';root.appendChild(t);
-    var s=document.createElement('div');s.className='roomsub';
-    s.textContent=ended?'Thanks for spending time together.':(partnerHere?'You are both here. Choose what you feel like doing together.':'Waiting for '+((partner.full_name||'your date').split(' ')[0])+' to arrive. Choose an activity while you wait.');
-    root.appendChild(s);
-
-    if(!ended){
-      var row=document.createElement('div');row.className='activityrow';
-      Object.keys(NT.ACT).forEach(function(k){
-        var b=document.createElement('button');b.type='button';b.className='act';b.setAttribute('aria-pressed',room.activity===k?'true':'false');
-        b.textContent=NT.ACT[k].icon+' '+NT.ACT[k].label;
-        b.onclick=async function(){
-          var prev=room.activity;room.activity=k;render();
-          var u=await sb.from('rooms').update({activity:k}).eq('id',id);
-          if(u.error){room.activity=prev;render();NT.toast(NT.errMsg(u.error))}
-        };
-        row.appendChild(b);
-      });
-      root.appendChild(row);
-      var note=document.createElement('div');note.className='callnote';note.textContent='Voice and video will connect here.';root.appendChild(note);
-      var bar=document.createElement('div');bar.className='bar';
-      var end=document.createElement('button');end.className='btn secondary danger';end.textContent='End this date';
-      end.onclick=async function(){
-        if(!confirm('End this date for both of you?')) return;
-        end.disabled=true;
-        var u=await sb.from('rooms').update({ended_at:new Date().toISOString()}).eq('id',id);
-        if(u.error){NT.toast(NT.errMsg(u.error));end.disabled=false}else{room.ended_at=new Date().toISOString();render()}
-      };
-      bar.appendChild(end);root.appendChild(bar);
+    var past=dates.filter(function(d){return d.started_at&&d.ended_at}),live=dates.find(function(d){return d.started_at&&!d.ended_at});
+    var up=dates.filter(function(d){return !d.started_at&&!d.ended_at}).sort(function(a,b){return (a.scheduled_for||'9').localeCompare(b.scheduled_for||'9')});
+    var h=document.createElement('div');h.className='hubhead';var pair=document.createElement('div');pair.className='pair';
+    pair.appendChild(NT.avatarEl(mine,''));pair.insertAdjacentHTML('beforeend','<span class="heart" aria-hidden="true">♥</span>');pair.appendChild(NT.avatarEl(her,''));h.appendChild(pair);
+    h.insertAdjacentHTML('beforeend','<h1 style="margin:14px 0 4px">You &amp; '+E(pfirst)+'</h1><p class="lead" style="margin:0">Together since '+E(new Date(room.created_at).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'}))+' · '+past.length+' date'+(past.length===1?'':'s')+' so far</p>');
+    root.appendChild(h);
+    card('qotd','<small>Question of the day</small><p>'+E(QS[Math.floor(Date.now()/864e5)%QS.length])+'</p>');
+    if(live){
+      var c=card('panel','<h2>Your date is on</h2><p class="muted">'+(here?E(pfirst)+' is here with you.':'Waiting for '+E(pfirst)+' to arrive.')+' Change the activity anytime, you do not have to stick to one.</p><div class="acts" id="liveActs"></div><div class="callnote">Voice and video will connect here.</div><div class="bar"><button class="btn secondary danger" id="endDate">End this date</button></div>');
+      NT.actCards(c.querySelector('#liveActs'),live.activity,function(k){var l=live.activities||[];if(l[l.length-1]!==k)l=l.concat(k);upd(live.id,{activity:k,activities:l})});
+      c.querySelector('#endDate').onclick=function(){if(confirm('End this date for both of you?'))upd(live.id,{ended_at:new Date().toISOString()})};
     }else{
-      var bar2=document.createElement('div');bar2.className='bar';
-      bar2.innerHTML='<a class="btn primary" href="app.html">Back to your dates</a>';root.appendChild(bar2);
+      var s=card('panel','<h2>Plan your next date</h2><p class="muted">Start one now, or pick a time. Come back tomorrow for something different.</p><div class="acts" id="planActs"></div><input class="when" type="datetime-local" id="when" aria-label="Date and time"><input class="when" id="note" maxlength="120" placeholder="Add a little note (optional)" aria-label="Note"><div class="bar"><button class="btn primary" id="goNow">Start now</button><button class="btn secondary" id="later">Plan for later</button></div>');
+      NT.actCards(s.querySelector('#planActs'),pick,function(k){pick=k});
+      s.querySelector('#when').value=when;s.querySelector('#when').onchange=function(e){when=e.target.value};s.querySelector('#note').value=note;s.querySelector('#note').oninput=function(e){note=e.target.value};
+      s.querySelector('#goNow').onclick=function(){create(true)};
+      s.querySelector('#later').onclick=function(){if(!when)return NT.toast('Choose a date and time first.');create(false)};
     }
+    if(up.length){var u=card('panel','<h2>Coming up</h2><div class="list"></div>'),l=u.querySelector('.list');
+      up.forEach(function(d){var it=document.createElement('div');it.className='item';it.innerHTML='<div class="grow"><div class="t">'+trail(d)+'</div><div class="s">'+(d.scheduled_for?E(fmt(d.scheduled_for)):'Whenever you are both ready')+(d.note?' · '+E(d.note):'')+'</div></div>';
+        if(!live){var b=document.createElement('button');b.className='btn primary small';b.textContent='Start';b.onclick=function(){upd(d.id,{started_at:new Date().toISOString(),activities:[d.activity]})};it.appendChild(b)}
+        var x=document.createElement('button');x.className='btn secondary small danger';x.textContent='Cancel';x.onclick=function(){upd(d.id,{ended_at:new Date().toISOString()})};it.appendChild(x);l.appendChild(it)})}
+    if(past.length){var p=card('panel','<h2>Your story so far</h2><div class="list"></div>'),pl=p.querySelector('.list');
+      past.forEach(function(d){var it=document.createElement('div');it.className='item';it.innerHTML='<div class="grow"><div class="t">'+trail(d)+'</div><div class="s">'+E(fmt(d.started_at))+(d.note?' · '+E(d.note):'')+'</div></div>';pl.appendChild(it)})}
   }
-
-  render();
-
-  ch=sb.channel('room-'+id,{config:{presence:{key:me}}});
-  ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:'id=eq.'+id},function(p){room=Object.assign(room,p.new);render()})
-    .on('presence',{event:'sync'},function(){var st=ch.presenceState();var now=!!st[partnerId];if(now!==partnerHere){partnerHere=now;render()}})
-    .subscribe(function(status){if(status==='SUBSCRIBED') ch.track({at:Date.now()})});
-  window.addEventListener('pagehide',function(){try{ch.untrack()}catch(e){}});
+  await load();
+  ch=sb.channel('hub-'+id,{config:{presence:{key:me}}});
+  ch.on('postgres_changes',{event:'*',schema:'public',table:'dates',filter:'room_id=eq.'+id},load)
+    .on('presence',{event:'sync'},function(){var n=!!ch.presenceState()[pid];if(n!==here){here=n;render()}})
+    .subscribe(function(s){if(s==='SUBSCRIBED')ch.track({at:Date.now()})});
 })();
 </script>
 </body>

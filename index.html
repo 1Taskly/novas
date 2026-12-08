@@ -133,9 +133,9 @@ document.getElementById('signupform').addEventListener('submit',async function(e
   try{
     var r=await sb.auth.signUp({email:f.email.value.trim(),password:f.password.value,options:{data:{full_name:f.fullname.value.trim()},emailRedirectTo:new URL('app.html',location.href).href}});
     if(r.error) throw r.error;
-    if(!r.data.session){toast('Almost there: check your email to confirm your account, then log in.');return}
+    if(!r.data.session){var pf=document.getElementById('photoInput').files[0];if(pf)await NT.stashAvatar(pf,f.email.value);toast('Almost there: check your email to confirm your account, then log in.');return}
     var file=document.getElementById('photoInput').files[0];
-    if(file){try{await NT.uploadAvatar(file,r.data.user.id)}catch(_){}}
+    if(file){try{await NT.uploadAvatar(file,r.data.user.id)}catch(_){await NT.stashAvatar(file,f.email.value)}}
     location.href='app.html';
   }catch(err){toast(err.message||'Something went wrong. Please try again.')}
   finally{btn.disabled=false}

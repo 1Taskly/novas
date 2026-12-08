@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<script>(function(){var p=location.pathname,i=p.indexOf("/join/");var b=i>-1?p.slice(0,i+1):p.replace(/[^/]*$/,"");document.write('<base href="'+b+'">')})()</script>
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Your invitation — NodeTray</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="nav"><a class="brand" href="index.html" aria-label="NodeTray home">Node<span>Tray</span></a></header>
+<main class="center"><div class="card" id="card"><div class="muted">Checking your invitation…</div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="nt.js"></script>
+<script>
+(async function(){
+  var card=document.getElementById('card');
+  if(location.pathname.indexOf('/join/')<0) return invalid('We couldn\'t find that page.','Page not found');
+  var code=NT.codeFromInput(location.pathname.split('/join/')[1]||new URLSearchParams(location.search).get('c')||'');
+  function invalid(msg,t){
+    card.innerHTML='<h1>'+(t||'This invitation can\'t be used')+'</h1><p class="muted">'+NT.esc(msg||'It may already have been used, cancelled or expired. Ask your date to send you a new one. Each invitation works only once.')+'</p><a class="btn primary wide" href="index.html">Go to NodeTray</a>';
+  }
+  if(!NT.configured()) return invalid('This site is not connected yet. Add your Supabase details to config.js.');
+  if(!code) return invalid('This link is missing its invitation code.');
+
+  var peek=await sb.rpc('peek_invite',{p_code:code});
+  var info=peek.data;
+  if(peek.error||!info||!info.valid) return invalid();
+
+  var a=NT.ACT[info.activity]||NT.ACT.talk;
+  var host={full_name:info.host_name||'Someone',avatar_url:info.host_avatar};
+  var session=(await sb.auth.getSession()).data.session;
+  var mode='signup', busy=false;
+
+  function head(){
+    card.innerHTML='';
+    card.appendChild(NT.avatarEl(host,''));
+    var h=document.createElement('h1');h.textContent=(host.full_name||'Someone')+' invited you';card.appendChild(h);
+    var p=document.createElement('p');p.className='muted';p.textContent='A private virtual date for two. '+a.icon+' '+a.label+'. This invitation works once, for you only.';card.appendChild(p);
+  }
+  function note(kind,text){var old=card.querySelector('.msg');if(old)old.remove();if(!text)return;var d=document.createElement('div');d.className='msg '+kind;d.setAttribute('role','status');d.textContent=text;card.appendChild(d)}
+
+  async function redeem(){
+    var r=await sb.rpc('redeem_invite',{p_code:code});
+    if(r.error){ var m=NT.errMsg(r.error); if((r.error.message||'').indexOf('invalid_invite')>-1) return invalid(); note('err',m); busy=false; return }
+    location.href='room.html?id='+encodeURIComponent(r.data);
+  }
+
+  function showJoin(){
+    head();
+    var b=document.createElement('button');b.className='btn primary wide';b.textContent='Join the room  →';
+    b.onclick=async function(){if(busy)return;busy=true;b.disabled=true;await redeem();b.disabled=false};
+    card.appendChild(b);
+    var l=document.createElement('p');l.className='muted';l.style.marginTop='14px';l.innerHTML='Not you? <a href="#" id="notme">Use a different account</a>';card.appendChild(l);
+    document.getElementById('notme').onclick=async function(e){e.preventDefault();await sb.auth.signOut();session=null;showAuth()};
+  }
+
+  function showAuth(){
+    head();
+    var tabs=document.createElement('div');tabs.className='tabs';
+    ['signup','login'].forEach(function(m){var t=document.createElement('button');t.type='button';t.textContent=m==='signup'?'Create account':'Log in';t.setAttribute('aria-pressed',m===mode?'true':'false');t.onclick=function(){mode=m;showAuth()};tabs.appendChild(t)});
+    card.appendChild(tabs);
+    var f=document.createElement('form');
+    f.innerHTML=(mode==='signup'?'<label class="field"><span>Full name</span><input name="fullname" required autocomplete="name" placeholder="Your full name"></label>':'')+
+      '<label class="field"><span>Email address</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>'+
+      '<label class="field"><span>Password</span><input name="password" type="password" required minlength="8" autocomplete="'+(mode==='signup'?'new-password':'current-password')+'" placeholder="'+(mode==='signup'?'At least 8 characters':'Your password')+'"></label>'+
+      (mode==='signup'?'<label class="field"><span>Profile photo (optional)</span><input name="photo" type="file" accept="image/*" capture="user"></label><p class="muted" style="margin-top:14px">By creating an account you confirm you are 18 or over and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Free for 3 days, then €9.99/month unless you cancel.</p>':'')+
+      '<button class="btn primary wide" type="submit">'+(mode==='signup'?'Create account and join':'Log in and join')+'</button>';
+    f.onsubmit=async function(e){
+      e.preventDefault(); if(busy) return; busy=true;
+      var btn=f.querySelector('button[type=submit]');btn.disabled=true;note();
+      try{
+        var email=f.email.value.trim(), pw=f.password.value;
+        if(mode==='signup'){
+          var r=await sb.auth.signUp({email:email,password:pw,options:{data:{full_name:f.fullname.value.trim()},emailRedirectTo:location.href}});
+          if(r.error) throw r.error;
+          if(!r.data.session){var pf=f.photo&&f.photo.files[0];if(pf)await NT.stashAvatar(pf,email);note('ok','Almost there: we sent you an email. Confirm your address, and you will come straight back here to join. Your invitation stays valid until it expires.');busy=false;btn.disabled=false;return}
+          var file=f.photo&&f.photo.files[0]; if(file){try{await NT.uploadAvatar(file,r.data.user.id)}catch(_){await NT.stashAvatar(file,email)}}
+        }else{
+          var l=await sb.auth.signInWithPassword({email:email,password:pw});
+          if(l.error) throw l.error;
+        }
+        await redeem();
+      }catch(err){note('err',NT.errMsg(err));busy=false}
+      btn.disabled=false;
+    };
+    card.appendChild(f);
+  }
+
+  session?showJoin():showAuth();
+})();
+</script>
+</body>
+</html>

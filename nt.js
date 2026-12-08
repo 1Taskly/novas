@@ -3,10 +3,10 @@
   window.sb = window.supabase.createClient(cfg.url, cfg.anonKey);
 
   var ACT = {
-    movies: { icon: '🎬', label: 'Movies' },
-    games: { icon: '🎮', label: 'Games' },
-    questions: { icon: '💬', label: 'Questions' },
-    talk: { icon: '🎙', label: 'Just talk' }
+    movies: { icon: '🎬', label: 'Movies', blurb: 'Watch the same film, side by side', img: 'images/card-movie.jpg' },
+    games: { icon: '🎮', label: 'Games', blurb: 'Playful games for two', img: 'images/card-games.jpg' },
+    questions: { icon: '💬', label: 'Questions', blurb: 'Cards that go a little deeper', img: 'images/card-questions.jpg' },
+    talk: { icon: '🎙', label: 'Just talk', blurb: 'Voice and video, nothing else', img: 'images/card-video.jpg' }
   };
 
   function esc(s) {
@@ -89,13 +89,40 @@
 
   function codeFromInput(v) {
     v = String(v || '').trim();
-    var m = v.match(/[?&]c=([A-Za-z0-9]+)/);
+    var m = v.match(/[?&]c=([A-Za-z0-9]+)/) || v.match(/\/join\/([A-Za-z0-9-]+)/);
     return (m ? m[1] : v).toUpperCase().replace(/[^A-Z0-9]/g, '');
   }
 
   function fmtCode(c) { return String(c).replace(/(.{4})(?=.)/g, '$1-'); }
 
-  window.NT = { ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
+
+  function actCards(box, sel, onPick) {
+    box.innerHTML = '';
+    Object.keys(ACT).forEach(function (k) {
+      var a = ACT[k], b = document.createElement('button');
+      b.type = 'button'; b.className = 'actcard'; b.style.setProperty('--img', 'url(' + a.img + ')');
+      b.setAttribute('aria-pressed', k === sel ? 'true' : 'false');
+      b.innerHTML = '<span class="ac-t">' + a.label + '</span><span class="ac-s">' + a.blurb + '</span>';
+      b.onclick = function () { box.querySelectorAll('.actcard').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); onPick(k); };
+      box.appendChild(b);
+    });
+  }
+  // If a photo was chosen before the person could log in (email confirmation), keep it and upload at first login.
+  async function stashAvatar(file, email) {
+    try {
+      var b = await resizeImage(file, 640);
+      await new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { try { localStorage.setItem('nt_pending_avatar', JSON.stringify({ e: String(email || '').toLowerCase(), d: fr.result })); } catch (e) {} res(); }; fr.readAsDataURL(b); });
+    } catch (e) {}
+  }
+  async function flushAvatar(uid, email) {
+    var raw = null; try { raw = localStorage.getItem('nt_pending_avatar'); } catch (e) {}
+    if (!raw) return null;
+    var p = JSON.parse(raw); if (p.e !== String(email || '').toLowerCase()) return null;
+    var blob = await (await fetch(p.d)).blob();
+    var url = await uploadAvatar(new File([blob], 'a.jpg', { type: 'image/jpeg' }), uid);
+    localStorage.removeItem('nt_pending_avatar'); return url;
+  }
+  window.NT = { actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
     uploadAvatar: uploadAvatar, avatarEl: avatarEl, requireSession: requireSession, signOut: signOut,
     codeFromInput: codeFromInput, fmtCode: fmtCode };
 })();

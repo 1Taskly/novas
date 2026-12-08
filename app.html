@@ -13,7 +13,7 @@
 <body>
 <header class="nav">
   <a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a>
-  <div class="who"><span id="avSlot"></span><span class="nm" id="whoName"></span><button class="btn secondary small" id="logout">Log out</button></div>
+  <div class="menu"><button class="avbtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu"><span id="avSlot"></span></button><div class="menupanel" id="menuPanel" hidden><div class="mname" id="whoName"></div><label for="photoFile" class="mitem">Change photo</label><button class="mitem" id="logout">Log out</button></div></div>
 </header>
 <main class="wrap">
   <h1 id="hello">Welcome</h1>
@@ -26,8 +26,8 @@
   </div>
 
   <section class="panel" aria-labelledby="startH">
-    <h2 id="startH">Start a private date</h2>
-    <p class="muted">Pick what you'd like to do, then create an invitation. Each invitation works once, for one person, and expires after 48 hours.</p>
+    <h2 id="startH">Invite someone</h2>
+    <p class="muted">Choose what you'd like to do on your first date, then create an invitation. You can plan more dates together afterwards. Each invitation works once, for one person, and expires after 48 hours.</p>
     <div class="acts" id="acts"></div>
     <button class="btn primary" id="createBtn">Create invitation</button>
     <div class="invitebox" id="newInvite" hidden>
@@ -53,7 +53,7 @@
   </section>
 
   <section class="panel" aria-labelledby="roomsH">
-    <h2 id="roomsH">Your dates</h2>
+    <h2 id="roomsH">Your connections</h2>
     <div class="list" id="rooms"><div class="empty">Loading…</div></div>
   </section>
 
@@ -73,19 +73,15 @@
   var $=function(id){return document.getElementById(id)};
 
   $('logout').onclick=NT.signOut;
+  var mb=$('menuBtn'),mp=$('menuPanel');mb.onclick=function(e){e.stopPropagation();mp.hidden=!mp.hidden;mb.setAttribute('aria-expanded',String(!mp.hidden))};document.addEventListener('click',function(){mp.hidden=true;mb.setAttribute('aria-expanded','false')});document.addEventListener('keydown',function(e){if(e.key==='Escape')mp.hidden=true});
 
   // activity picker
-  var actsEl=$('acts');
-  Object.keys(NT.ACT).forEach(function(k){
-    var b=document.createElement('button');b.type='button';b.className='act';b.setAttribute('aria-pressed',k===pickedAct?'true':'false');
-    b.textContent=NT.ACT[k].icon+' '+NT.ACT[k].label;
-    b.onclick=function(){pickedAct=k;actsEl.querySelectorAll('.act').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true')};
-    actsEl.appendChild(b);
-  });
+  NT.actCards($('acts'),pickedAct,function(k){pickedAct=k});
 
   async function loadProfile(){
     var r=await sb.from('profiles').select('id,full_name,avatar_url').eq('id',me).maybeSingle();
     myProfile=r.data||{id:me,full_name:(session.user.user_metadata&&session.user.user_metadata.full_name)||'',avatar_url:null};
+    if(!myProfile.avatar_url){try{var u0=await NT.flushAvatar(me,session.user.email);if(u0)myProfile.avatar_url=u0}catch(_){}}
     var first=(myProfile.full_name||'').trim().split(' ')[0];
     $('hello').textContent=first?('Hi, '+first):'Welcome';
     $('whoName').textContent=myProfile.full_name||'';
@@ -100,7 +96,7 @@
     e.target.value='';
   };
 
-  function inviteLink(code){return new URL('join.html?c='+encodeURIComponent(code),location.href).href}
+  function inviteLink(code){return new URL('join/'+code,new URL('.',location.href)).href}
   function when(ts){return new Date(ts).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 
   async function copy(text,msg){
@@ -146,14 +142,14 @@
     if(!rooms.length){rEl.innerHTML='<div class="empty">No dates yet. Create an invitation above, or join one with a code.</div>'}
     rooms.forEach(function(r){
       var partner=profs[r.host_id===me?r.guest_id:r.host_id]||{full_name:'Your date'};
-      var a=NT.ACT[r.activity]||NT.ACT.talk, ended=!!r.ended_at;
+      var ended=false;
       var it=document.createElement('div');it.className='item'+(ended?' dim':'');
       it.appendChild(NT.avatarEl(partner,''));
       var g=document.createElement('div');g.className='grow';
-      g.innerHTML='<div class="t">'+NT.esc(partner.full_name||'Your date')+'</div><div class="s">'+a.icon+' '+NT.esc(a.label)+' · '+NT.esc(when(r.created_at))+'</div>';
+      g.innerHTML='<div class="t">'+NT.esc(partner.full_name||'Your date')+'</div><div class="s">'+'♥ Together since '+NT.esc(new Date(r.created_at).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'}))+'</div>';
       it.appendChild(g);
       if(ended){var p=document.createElement('span');p.className='pill';p.textContent='Ended';it.appendChild(p)}
-      else{var l=document.createElement('a');l.className='btn primary small';l.href='room.html?id='+encodeURIComponent(r.id);l.textContent='Enter room';it.appendChild(l)}
+      else{var l=document.createElement('a');l.className='btn primary small';l.href='room.html?id='+encodeURIComponent(r.id);l.textContent='Open our space';it.appendChild(l)}
       rEl.appendChild(it);
     });
 
