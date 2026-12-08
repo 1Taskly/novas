@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Your dates — NodeTray</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a>
+  <div class="who"><span id="avSlot"></span><span class="nm" id="whoName"></span><button class="btn secondary small" id="logout">Log out</button></div>
+</header>
+<main class="wrap">
+  <h1 id="hello">Welcome</h1>
+  <p class="lead">Invite someone to a private virtual date, or join one with a code.</p>
+
+  <div class="banner" id="photoBanner" hidden>
+    <span>Add a profile photo so your date can see who they're talking to.</span>
+    <label class="btn secondary small" for="photoFile">Add photo</label>
+    <input type="file" id="photoFile" accept="image/*" hidden>
+  </div>
+
+  <section class="panel" aria-labelledby="startH">
+    <h2 id="startH">Start a private date</h2>
+    <p class="muted">Pick what you'd like to do, then create an invitation. Each invitation works once, for one person, and expires after 48 hours.</p>
+    <div class="acts" id="acts"></div>
+    <button class="btn primary" id="createBtn">Create invitation</button>
+    <div class="invitebox" id="newInvite" hidden>
+      <strong>Your invitation is ready</strong>
+      <div class="muted">Send it only to the person you want to meet. Once they join, it stops working.</div>
+      <div class="code" id="newCode"></div>
+      <div class="row">
+        <input class="linkin" id="newLink" readonly aria-label="Invitation link">
+        <button class="btn primary small" id="copyLink">Copy link</button>
+        <button class="btn secondary small" id="copyCode">Copy code</button>
+        <button class="btn secondary small" id="shareBtn" hidden>Share…</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="joinH">
+    <h2 id="joinH">Join with a code</h2>
+    <p class="muted">Got an invitation? Paste the link or the room code.</p>
+    <form class="joinrow" id="joinForm">
+      <input class="linkin" id="codeIn" placeholder="Room code or invitation link" autocomplete="off" aria-label="Room code or invitation link" required>
+      <button class="btn secondary" type="submit" id="joinBtn">Join</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="roomsH">
+    <h2 id="roomsH">Your dates</h2>
+    <div class="list" id="rooms"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="invH">
+    <h2 id="invH">Your invitations</h2>
+    <div class="list" id="invites"><div class="empty">Loading…</div></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="nt.js"></script>
+<script>
+(async function(){
+  if(!NT.configured()){document.getElementById('hello').textContent='Almost ready';document.querySelector('.lead').textContent='Add your Supabase URL and anon key to config.js to switch this page on.';document.querySelectorAll('.panel').forEach(function(p){p.hidden=true});return}
+  var session=await NT.requireSession(); if(!session) return;
+  var me=session.user.id, myProfile=null, pickedAct='talk', lastLink='';
+  var $=function(id){return document.getElementById(id)};
+
+  $('logout').onclick=NT.signOut;
+
+  // activity picker
+  var actsEl=$('acts');
+  Object.keys(NT.ACT).forEach(function(k){
+    var b=document.createElement('button');b.type='button';b.className='act';b.setAttribute('aria-pressed',k===pickedAct?'true':'false');
+    b.textContent=NT.ACT[k].icon+' '+NT.ACT[k].label;
+    b.onclick=function(){pickedAct=k;actsEl.querySelectorAll('.act').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true')};
+    actsEl.appendChild(b);
+  });
+
+  async function loadProfile(){
+    var r=await sb.from('profiles').select('id,full_name,avatar_url').eq('id',me).maybeSingle();
+    myProfile=r.data||{id:me,full_name:(session.user.user_metadata&&session.user.user_metadata.full_name)||'',avatar_url:null};
+    var first=(myProfile.full_name||'').trim().split(' ')[0];
+    $('hello').textContent=first?('Hi, '+first):'Welcome';
+    $('whoName').textContent=myProfile.full_name||'';
+    var slot=$('avSlot');slot.innerHTML='';slot.appendChild(NT.avatarEl(myProfile,''));
+    $('photoBanner').hidden=!!myProfile.avatar_url;
+  }
+
+  $('photoFile').onchange=async function(e){
+    var f=e.target.files[0]; if(!f) return;
+    if(f.size>10*1024*1024){NT.toast('Please choose a photo under 10 MB.');return}
+    try{await NT.uploadAvatar(f,me);NT.toast('Photo saved.');await loadProfile()}catch(err){NT.toast(NT.errMsg(err))}
+    e.target.value='';
+  };
+
+  function inviteLink(code){return new URL('join.html?c='+encodeURIComponent(code),location.href).href}
+  function when(ts){return new Date(ts).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+
+  async function copy(text,msg){
+    try{await navigator.clipboard.writeText(text);NT.toast(msg)}
+    catch(_){var i=document.createElement('input');i.value=text;document.body.appendChild(i);i.select();try{document.execCommand('copy');NT.toast(msg)}catch(e){NT.toast('Press and hold to copy.')}i.remove()}
+  }
+
+  $('createBtn').onclick=async function(){
+    var btn=this;btn.disabled=true;
+    try{
+      var r=await sb.rpc('create_invite',{p_activity:pickedAct}); if(r.error) throw r.error;
+      lastLink=inviteLink(r.data.code);
+      $('newCode').textContent=NT.fmtCode(r.data.code);
+      $('newLink').value=lastLink;
+      $('newInvite').hidden=false;
+      $('newInvite').scrollIntoView({behavior:'smooth',block:'nearest'});
+      loadLists();
+    }catch(err){NT.toast(NT.errMsg(err))}finally{btn.disabled=false}
+  };
+  $('copyLink').onclick=function(){copy($('newLink').value,'Invitation link copied.')};
+  $('copyCode').onclick=function(){copy($('newCode').textContent.replace(/-/g,''),'Room code copied.')};
+  if(navigator.share){$('shareBtn').hidden=false;$('shareBtn').onclick=function(){navigator.share({title:'NodeTray invitation',text:'Join me for a private virtual date on NodeTray:',url:$('newLink').value}).catch(function(){})}}
+
+  $('joinForm').onsubmit=async function(e){
+    e.preventDefault();
+    var code=NT.codeFromInput($('codeIn').value); if(!code) return NT.toast('Enter a room code.');
+    var btn=$('joinBtn');btn.disabled=true;
+    try{var r=await sb.rpc('redeem_invite',{p_code:code});if(r.error)throw r.error;location.href='room.html?id='+encodeURIComponent(r.data)}
+    catch(err){NT.toast(NT.errMsg(err));btn.disabled=false}
+  };
+
+  async function loadLists(){
+    var res=await Promise.all([
+      sb.from('invites').select('id,code,activity,status,expires_at,used_at,created_at').order('created_at',{ascending:false}).limit(10),
+      sb.from('rooms').select('id,host_id,guest_id,activity,created_at,ended_at').order('created_at',{ascending:false}).limit(20)
+    ]);
+    var invites=res[0].data||[], rooms=res[1].data||[];
+
+    // rooms
+    var ids=[]; rooms.forEach(function(r){var p=r.host_id===me?r.guest_id:r.host_id;if(ids.indexOf(p)<0)ids.push(p)});
+    var profs={}; if(ids.length){var pr=await sb.from('profiles').select('id,full_name,avatar_url').in('id',ids);(pr.data||[]).forEach(function(p){profs[p.id]=p})}
+    var rEl=$('rooms');rEl.innerHTML='';
+    if(!rooms.length){rEl.innerHTML='<div class="empty">No dates yet. Create an invitation above, or join one with a code.</div>'}
+    rooms.forEach(function(r){
+      var partner=profs[r.host_id===me?r.guest_id:r.host_id]||{full_name:'Your date'};
+      var a=NT.ACT[r.activity]||NT.ACT.talk, ended=!!r.ended_at;
+      var it=document.createElement('div');it.className='item'+(ended?' dim':'');
+      it.appendChild(NT.avatarEl(partner,''));
+      var g=document.createElement('div');g.className='grow';
+      g.innerHTML='<div class="t">'+NT.esc(partner.full_name||'Your date')+'</div><div class="s">'+a.icon+' '+NT.esc(a.label)+' · '+NT.esc(when(r.created_at))+'</div>';
+      it.appendChild(g);
+      if(ended){var p=document.createElement('span');p.className='pill';p.textContent='Ended';it.appendChild(p)}
+      else{var l=document.createElement('a');l.className='btn primary small';l.href='room.html?id='+encodeURIComponent(r.id);l.textContent='Enter room';it.appendChild(l)}
+      rEl.appendChild(it);
+    });
+
+    // invitations
+    var iEl=$('invites');iEl.innerHTML='';
+    if(!invites.length){iEl.innerHTML='<div class="empty">No invitations yet.</div>'}
+    invites.forEach(function(v){
+      var expired=v.status==='pending'&&new Date(v.expires_at)<=new Date();
+      var open=v.status==='pending'&&!expired;
+      var a=NT.ACT[v.activity]||NT.ACT.talk;
+      var it=document.createElement('div');it.className='item'+(open?'':' dim');
+      var g=document.createElement('div');g.className='grow';
+      var label=open?'<span class="pill ok">Open</span>':(v.status==='used'?'<span class="pill">Used</span>':(v.status==='cancelled'?'<span class="pill">Cancelled</span>':'<span class="pill">Expired</span>'));
+      var sub=open?('Expires '+NT.esc(when(v.expires_at))):(v.status==='used'&&v.used_at?('Used '+NT.esc(when(v.used_at))):NT.esc(when(v.created_at)));
+      g.innerHTML='<div class="t">'+a.icon+' '+NT.esc(a.label)+' '+label+'</div><div class="s">'+sub+'</div>';
+      it.appendChild(g);
+      if(open){
+        var c=document.createElement('button');c.className='btn secondary small';c.textContent='Copy link';c.onclick=function(){copy(inviteLink(v.code),'Invitation link copied.')};
+        var x=document.createElement('button');x.className='btn secondary small danger';x.textContent='Cancel';
+        x.onclick=async function(){x.disabled=true;var r=await sb.rpc('cancel_invite',{p_id:v.id});if(r.error){NT.toast(NT.errMsg(r.error));x.disabled=false}else{NT.toast('Invitation cancelled.');loadLists()}};
+        it.appendChild(c);it.appendChild(x);
+      }
+      iEl.appendChild(it);
+    });
+  }
+
+  await loadProfile(); await loadLists();
+
+  // live: tell the host when someone joins
+  sb.channel('dash-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'rooms',filter:'host_id=eq.'+me},async function(){
+    NT.toast('Someone joined your room!');await loadLists();
+  }).subscribe();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadLists()});
+})();
+</script>
+</body>
+</html>

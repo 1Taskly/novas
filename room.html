@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Private room — NodeTray</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a>
+  <a class="btn secondary small" href="app.html">← Your dates</a>
+</header>
+<main class="roomwrap" id="room"><div class="muted" style="text-align:center;padding:60px 0">Opening your room…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="nt.js"></script>
+<script>
+(async function(){
+  var root=document.getElementById('room');
+  function fail(t,s){root.innerHTML='<div class="card" style="margin:40px auto"><h1>'+NT.esc(t)+'</h1><p class="muted">'+NT.esc(s)+'</p><a class="btn primary wide" href="app.html">Back to your dates</a></div>'}
+  if(!NT.configured()) return fail('Not connected yet','Add your Supabase details to config.js.');
+  var session=await NT.requireSession(); if(!session) return;
+  var me=session.user.id, id=new URLSearchParams(location.search).get('id')||'';
+  if(!/^[0-9a-fA-F-]{36}$/.test(id)) return fail('Room not found','This link does not lead to a room.');
+
+  var r=await sb.from('rooms').select('id,host_id,guest_id,activity,created_at,ended_at').eq('id',id).maybeSingle();
+  if(r.error||!r.data) return fail('Room not found','This room does not exist, or it is not yours.');
+  var room=r.data, partnerId=room.host_id===me?room.guest_id:room.host_id;
+  var pr=await sb.from('profiles').select('id,full_name,avatar_url').in('id',[me,partnerId]);
+  var profs={};(pr.data||[]).forEach(function(p){profs[p.id]=p});
+  var mine=profs[me]||{full_name:'You'}, partner=profs[partnerId]||{full_name:'Your date'};
+  var partnerHere=false, ch=null;
+
+  function tile(p,label,here){
+    var d=document.createElement('div');d.className='person';
+    if(p.avatar_url){var i=document.createElement('img');i.src=p.avatar_url;i.alt='';i.onerror=function(){i.remove();var b=document.createElement('div');b.className='big';b.textContent=(p.full_name||'?')[0].toUpperCase();d.prepend(b)};d.appendChild(i)}
+    else{var b=document.createElement('div');b.className='big';b.textContent=((p.full_name||'?').trim()[0]||'?').toUpperCase();d.appendChild(b)}
+    var n=document.createElement('span');n.className='personname';n.textContent=label;d.appendChild(n);
+    if(here!==null){var h=document.createElement('span');h.className='here'+(here?' on':'');h.textContent=here?'● Here':'Not here yet';d.appendChild(h)}
+    return d;
+  }
+
+  function render(){
+    var ended=!!room.ended_at;
+    root.innerHTML='';
+    var people=document.createElement('div');people.className='people';
+    people.appendChild(tile(mine,'You',ended?null:true));
+    people.appendChild(tile(partner,(partner.full_name||'Your date').split(' ')[0],ended?null:partnerHere));
+    root.appendChild(people);
+
+    var t=document.createElement('div');t.className='roomtitle';t.textContent=ended?'This date has ended':'A little time, just for two.';root.appendChild(t);
+    var s=document.createElement('div');s.className='roomsub';
+    s.textContent=ended?'Thanks for spending time together.':(partnerHere?'You are both here. Choose what you feel like doing together.':'Waiting for '+((partner.full_name||'your date').split(' ')[0])+' to arrive. Choose an activity while you wait.');
+    root.appendChild(s);
+
+    if(!ended){
+      var row=document.createElement('div');row.className='activityrow';
+      Object.keys(NT.ACT).forEach(function(k){
+        var b=document.createElement('button');b.type='button';b.className='act';b.setAttribute('aria-pressed',room.activity===k?'true':'false');
+        b.textContent=NT.ACT[k].icon+' '+NT.ACT[k].label;
+        b.onclick=async function(){
+          var prev=room.activity;room.activity=k;render();
+          var u=await sb.from('rooms').update({activity:k}).eq('id',id);
+          if(u.error){room.activity=prev;render();NT.toast(NT.errMsg(u.error))}
+        };
+        row.appendChild(b);
+      });
+      root.appendChild(row);
+      var note=document.createElement('div');note.className='callnote';note.textContent='Voice and video will connect here.';root.appendChild(note);
+      var bar=document.createElement('div');bar.className='bar';
+      var end=document.createElement('button');end.className='btn secondary danger';end.textContent='End this date';
+      end.onclick=async function(){
+        if(!confirm('End this date for both of you?')) return;
+        end.disabled=true;
+        var u=await sb.from('rooms').update({ended_at:new Date().toISOString()}).eq('id',id);
+        if(u.error){NT.toast(NT.errMsg(u.error));end.disabled=false}else{room.ended_at=new Date().toISOString();render()}
+      };
+      bar.appendChild(end);root.appendChild(bar);
+    }else{
+      var bar2=document.createElement('div');bar2.className='bar';
+      bar2.innerHTML='<a class="btn primary" href="app.html">Back to your dates</a>';root.appendChild(bar2);
+    }
+  }
+
+  render();
+
+  ch=sb.channel('room-'+id,{config:{presence:{key:me}}});
+  ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:'id=eq.'+id},function(p){room=Object.assign(room,p.new);render()})
+    .on('presence',{event:'sync'},function(){var st=ch.presenceState();var now=!!st[partnerId];if(now!==partnerHere){partnerHere=now;render()}})
+    .subscribe(function(status){if(status==='SUBSCRIBED') ch.track({at:Date.now()})});
+  window.addEventListener('pagehide',function(){try{ch.untrack()}catch(e){}});
+})();
+</script>
+</body>
+</html>

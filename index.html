@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<title>NodeTray — Make time for real connection</title>
+<meta name="description" content="Meet beyond the messages. Create private virtual dates with NodeTray.">
+<style>
+:root{--bg:#0d0b16;--panel:#171322;--panel2:#211a30;--text:#f7f3ff;--muted:#aaa1ba;--pink:#ff6eaa;--violet:#9b83ff;--line:rgba(255,255,255,.1);--mint:#9ef0cf}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{max-width:1160px;margin:auto;padding:0 24px}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-family:"Space Grotesk",Inter,ui-sans-serif,system-ui,sans-serif;font-size:27px;font-weight:700;letter-spacing:-1.6px;line-height:1}.brand span{background:linear-gradient(110deg,#ff83b7,#b9a2ff);-webkit-background-clip:text;background-clip:text;color:transparent}.navlinks{display:flex;gap:30px;color:var(--muted);font-size:14px}.navright{display:flex;gap:12px;align-items:center}.btn{border:0;border-radius:999px;padding:13px 20px;font-weight:700;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px)}.primary{background:linear-gradient(110deg,var(--pink),#b58cff);color:#180f20}.secondary{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line)}.hero{display:grid;grid-template-columns:1.04fr .96fr;gap:55px;align-items:center;padding:82px 0 88px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#ffc1da;background:rgba(255,110,170,.1);border:1px solid rgba(255,110,170,.22);padding:8px 13px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.dot{width:7px;height:7px;background:var(--mint);border-radius:50%}h1{font-size:clamp(44px,6vw,72px);line-height:1.02;letter-spacing:-3.8px;margin:22px 0 20px;max-width:650px}h1 em{font-style:normal;background:linear-gradient(100deg,var(--pink),#b7a3ff);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:18px;line-height:1.7;color:var(--muted);max-width:530px}.heroactions{display:flex;gap:12px;margin:30px 0 22px;flex-wrap:wrap}.fine{color:#817990;font-size:12px}.visual{position:relative;min-height:450px;display:grid;place-items:center}.glow{position:absolute;width:370px;height:370px;background:radial-gradient(circle,rgba(168,117,255,.28),transparent 68%);filter:blur(10px)}.room{position:relative;width:min(100%,450px);height:390px;border:1px solid rgba(255,255,255,.14);border-radius:30px;background:linear-gradient(145deg,#30223c,#171322 65%);padding:22px;box-shadow:0 30px 90px rgba(0,0,0,.4);overflow:hidden}.roomtop{display:flex;justify-content:space-between;color:#cfc4df;font-size:12px}.live{color:var(--mint);font-weight:700}.avatars{display:flex;justify-content:center;gap:20px;margin:44px 0 25px}.avatar{width:126px;height:126px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:linear-gradient(140deg,#f4a7c7,#7d6ac6);border:5px solid rgba(255,255,255,.13);box-shadow:0 10px 40px rgba(0,0,0,.3)}.avatar.two{background:linear-gradient(140deg,#e9b18a,#9160a6)}.roomtitle{text-align:center;font-size:22px;font-weight:800}.roomsub{text-align:center;color:#b8acc8;font-size:13px;margin-top:8px}.activityrow{display:flex;justify-content:center;gap:9px;margin-top:26px}.activity{padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.08);font-size:12px}.activity.active{background:rgba(255,110,170,.2);color:#ffc4dc;border:1px solid rgba(255,110,170,.35)}.callbar{display:flex;justify-content:center;gap:12px;margin-top:25px}.circle{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}.circle.end{background:#ff5e76}.section{padding:78px 0;border-top:1px solid var(--line)}.sectionhead{text-align:center;max-width:650px;margin:0 auto 42px}.kicker{color:var(--pink);font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800}.section h2{font-size:clamp(30px,4vw,44px);letter-spacing:-1.7px;margin:12px 0}.sectionhead p{color:var(--muted);line-height:1.7}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:23px;min-height:205px}.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,110,170,.12);font-size:21px;margin-bottom:24px}.card h3{margin:0 0 9px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.step{padding:25px;border-radius:20px;background:linear-gradient(145deg,#1d172a,#13101c);border:1px solid var(--line)}.num{font-size:13px;color:var(--pink);font-weight:800}.step h3{margin:13px 0 8px}.step p{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.trial{border:1px solid rgba(255,110,170,.28);background:radial-gradient(ellipse at 80% 10%,rgba(155,131,255,.18),transparent 45%),linear-gradient(135deg,#211729,#15111f);border-radius:28px;padding:42px;display:flex;justify-content:space-between;align-items:center;gap:25px}.trial h2{margin:9px 0;font-size:34px}.trial p{color:var(--muted);line-height:1.6;max-width:570px}.footer{padding:35px 0;color:#837a91;border-top:1px solid var(--line);font-size:12px;display:flex;justify-content:space-between;gap:20px}.modalback{position:fixed;inset:0;background:rgba(5,3,10,.78);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modalback.show{display:flex}.modal{width:min(100%,490px);max-height:92vh;overflow:auto;background:#181322;border:1px solid var(--line);border-radius:25px;padding:28px;box-shadow:0 30px 100px #0009}.modalhead{display:flex;justify-content:space-between;align-items:center}.close{background:none;border:0;color:#c8bfd4;font-size:25px;cursor:pointer}.modal h2{margin:20px 0 7px;font-size:27px}.muted{color:var(--muted);font-size:13px;line-height:1.6}.field{display:block;margin:16px 0 0}.field span{display:block;font-size:12px;color:#c9bfd6;margin-bottom:7px}.field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#100d18;color:white;outline:none}.field input:focus{border-color:var(--violet)}.photo{display:flex;align-items:center;gap:15px;margin-top:18px}.preview{width:66px;height:66px;border-radius:50%;background:#30253d;display:grid;place-items:center;font-size:24px;overflow:hidden;border:1px solid var(--line)}.preview img{width:100%;height:100%;object-fit:cover}.photo label{font-size:12px;color:#e8ddec;cursor:pointer}.photo input{display:none}.securebox{margin:18px 0;padding:14px;border:1px solid rgba(158,240,207,.2);background:rgba(158,240,207,.06);border-radius:13px;color:#b9f1d9;font-size:12px;line-height:1.6}.wide{width:100%;margin-top:20px}.signin{text-align:center;color:var(--muted);font-size:12px;margin-top:16px}.signin a{color:#ff9bc4}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#201629;padding:12px 18px;border-radius:12px;font-size:13px;display:none;z-index:8;box-shadow:0 10px 40px #0007}.toast.show{display:block}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:20px;padding:60px 0}.visual{min-height:420px}.cards{grid-template-columns:repeat(2,1fr)}.navlinks{display:none}.trial{align-items:flex-start;flex-direction:column}.steps{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:0 17px}.nav{height:68px}.brand{font-size:22px}.navright .secondary{display:none}.hero{padding:48px 0}.visual{min-height:350px}.room{height:330px;padding:16px}.avatars{margin:35px 0 18px}.avatar{width:92px;height:92px;font-size:35px}.activityrow{gap:5px}.activity{padding:8px;font-size:10px}.cards{grid-template-columns:1fr 1fr}.card{padding:17px;min-height:190px}.section{padding:58px 0}.trial{padding:27px}.footer{flex-direction:column}h1{letter-spacing:-2.3px}}
+</style>
+
+<style>
+/* NodeTray visual refresh */
+.roomtag{color:#e8dff2;background:rgba(255,255,255,.09);padding:7px 10px;border-radius:999px;font-size:10px;letter-spacing:.3px;font-weight:700}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 15px}.person{height:222px;border-radius:19px;overflow:hidden;position:relative;background:#282033}.person img{width:100%;height:100%;object-fit:cover;display:block}.personname{position:absolute;left:10px;bottom:10px;padding:7px 10px;border-radius:9px;background:rgba(12,9,18,.76);backdrop-filter:blur(8px);font-size:11px;font-weight:700}.callstatus{display:flex;align-items:center;justify-content:space-between;color:#cfc4df;font-size:11px;padding:2px 2px 0}
+.activityrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}.activity{text-align:center;padding:10px 5px}.cards{gap:16px}.card{position:relative;min-height:300px;padding:0;overflow:hidden;isolation:isolate;background:#1a1424;box-shadow:0 18px 45px rgba(0,0,0,.2)}.card:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,7,14,.02) 10%,rgba(9,7,14,.2) 42%,rgba(9,7,14,.94) 100%);z-index:0}.card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;transition:transform .5s}.card:hover>img{transform:scale(1.05)}.cardcontent{position:absolute;left:0;right:0;bottom:0;padding:20px;z-index:1}.cardlabel{display:inline-block;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:800;margin-bottom:12px}.card h3{margin:0 0 8px;font-size:19px}.card p{margin:0;color:#e0d7e8;font-size:12px;line-height:1.55}.securebox{border-color:rgba(255,110,170,.2);background:rgba(255,110,170,.06);color:#f4c9dc}
+@media(max-width:850px){.person{height:205px}.card{min-height:280px}}@media(max-width:520px){.people{gap:8px}.person{height:174px}.activityrow{gap:5px}.activity{padding:8px 3px;font-size:10px}.card{min-height:245px}.cardcontent{padding:15px}.card h3{font-size:16px}.card p{font-size:11px}}
+
+.activity{border:1px solid transparent;color:inherit;cursor:pointer;font-family:inherit}
+.activity.active{border-color:rgba(255,110,170,.35)}
+.btn:focus-visible,.close:focus-visible,.activity:focus-visible,a:focus-visible,.field input:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.card{background:linear-gradient(145deg,#2a1d38,#171322)}
+body.modal-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body id="top">
+<header class="wrap nav">
+  <a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a>
+  <nav class="navlinks"><a href="#experience">The experience</a><a href="#how">How it works</a><a href="#membership">Membership</a></nav>
+  <div class="navright"><button class="btn secondary" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Start free trial</button></div>
+</header>
+<main>
+<section class="wrap hero">
+  <div>
+    <div class="eyebrow">A new way to spend time together</div>
+    <h1>Less texting.<br><em>More connecting.</em></h1>
+    <p class="lead">Turn a simple invitation into a real experience. Watch together, play games, share conversations and enjoy private virtual dates — all in one place.</p>
+    <div class="heroactions"><button class="btn primary" onclick="openModal('signup')">Start your 3-day free trial&nbsp; →</button><a class="btn secondary" href="#experience">Explore the experience</a></div>
+    <div class="fine">3 days free, then €9.99/month · Cancel before the trial ends to avoid being charged</div>
+  </div>
+  <div class="visual"><div class="glow"></div><div class="room">
+    <div class="roomtop"><span>YOUR PRIVATE DATE ROOM</span><span class="roomtag">JUST THE TWO OF YOU</span></div>
+    <div class="people"><div class="person"><img onerror="this.remove()" src="images/hero-maya.jpg" alt="Real portrait photograph of a smiling woman" ><span class="personname">Maya</span></div><div class="person"><img onerror="this.remove()" src="images/hero-alex.jpg" alt="Real portrait photograph of a smiling man"><span class="personname">Alex</span></div></div>
+    <div class="callstatus"><span>Connected in your private room</span><span>Voice · Video · Activities</span></div>
+    <div class="roomtitle">A little time, just for two.</div><div class="roomsub">Choose what you feel like doing together.</div>
+    <div class="activityrow"><button type="button" class="activity active" aria-pressed="true">🎬 Movies</button><button type="button" class="activity" aria-pressed="false">🎮 Games</button><button type="button" class="activity" aria-pressed="false">💬 Questions</button><button type="button" class="activity" aria-pressed="false">🎙 Just talk</button></div>
+    <div class="callbar"><div class="circle">🎙</div><div class="circle">📹</div><div class="circle end">☎</div></div>
+  </div></div>
+</section>
+<section class="section" id="experience"><div class="wrap">
+  <div class="sectionhead"><div class="kicker">The experience</div><h2>A date night, without the distance.</h2><p>NodeTray gives two people more ways to connect than an endless chat thread. Pick an activity, settle in and enjoy the moment.</p></div>
+  <div class="cards">
+     <article class="card"><img loading="lazy" onerror="this.remove()" src="images/card-movie.jpg" alt="Real photograph of a couple watching a movie together at home"><div class="cardcontent"><span class="cardlabel">Movie nights</span><h3>Watch something together</h3><p>Settle in, press play and share the movie-night feeling from wherever you are.</p></div></article>
+     <article class="card"><img loading="lazy" onerror="this.remove()" src="images/card-games.jpg" alt="Real photograph of a couple playing a board game together"><div class="cardcontent"><span class="cardlabel">Play together</span><h3>A little friendly competition</h3><p>Challenge each other with quick games, playful quizzes and fun surprises.</p></div></article>
+     <article class="card"><img loading="lazy" onerror="this.remove()" src="images/card-questions.jpg" alt="Real photograph of people using conversation prompt cards"><div class="cardcontent"><span class="cardlabel">Conversation cards</span><h3>Questions worth answering</h3><p>Open up with funny, thoughtful and unexpected questions made for two.</p></div></article>
+     <article class="card"><img loading="lazy" onerror="this.remove()" src="images/card-video.jpg" alt="Real photograph of a couple talking on a laptop video call"><div class="cardcontent"><span class="cardlabel">Voice & video</span><h3>Talk face to face</h3><p>See each other, hear every laugh and switch naturally between activities.</p></div></article>
+   </div>
+</div></section>
+<section class="section" id="how"><div class="wrap">
+  <div class="sectionhead"><div class="kicker">Simple by design</div><h2>From invitation to connection.</h2><p>No complicated matching process. Invite someone you want to spend time with and meet in your own private room.</p></div>
+  <div class="steps">
+    <article class="step"><div class="num">01 / INVITE</div><h3>Create a private date</h3><p>Choose an activity and share a secure invitation link or room code with the person you want to meet.</p></article>
+    <article class="step"><div class="num">02 / JOIN</div><h3>Sign up and step inside</h3><p>Your guest creates a NodeTray account, adds a profile photo and starts their full-access free trial.</p></article>
+    <article class="step"><div class="num">03 / CONNECT</div><h3>Enjoy the time together</h3><p>Talk, play, watch and discover whether you'd like to plan another virtual date.</p></article>
+  </div>
+</div></section>
+<section class="section" id="membership"><div class="wrap"><div class="trial">
+  <div><div class="kicker">Try the full experience</div><h2>Three days. All the possibilities.</h2><p>Enjoy full access for 3 days free. After your trial ends, your membership renews at €9.99 per month and continues monthly until cancelled. Cancel before the 3-day trial ends to avoid the first charge.</p></div>
+  <button class="btn primary" onclick="openModal('signup')">Create your account&nbsp; →</button>
+</div></div></section>
+</main>
+<footer class="wrap footer"><div><a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a><p>Make time for real connection.</p></div><div>© <span id="year"></span> NodeTray. All rights reserved.</div><div><a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="safety.html">Safety</a></div></footer>
+<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modaltitle">
+  <div class="modalhead"><a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a><button class="close" onclick="closeModal()" aria-label="Close">×</button></div>
+  <div id="signupview">
+    <h2 id="modaltitle">Create your account</h2><p class="muted">A few details, then you're on your way to your first virtual date.</p>
+    <form id="signupform">
+      <label class="field"><span>Full name</span><input required name="fullname" autocomplete="name" placeholder="Your full name"></label>
+      <label class="field"><span>Email address</span><input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label class="field"><span>Password</span><input required type="password" name="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <div class="photo"><div class="preview" id="preview">☺</div><div><label for="photoInput"><strong>Add your profile picture</strong><br><span class="muted">Take a photo or choose one from your device</span></label><input id="photoInput" type="file" accept="image/*" capture="user"></div></div>
+      <div class="securebox">✦ <strong>3 days free, then €9.99/month</strong><br>You'll have full access during your 3-day trial. After the trial, your membership renews at €9.99 every month until cancelled. Cancel before the trial ends to avoid being charged. Payment details are handled securely by our payment partner.</div>
+      <button class="btn primary wide" type="submit">Continue to secure checkout&nbsp; →</button>
+    </form>
+    <div class="signin">Already a member? <a href="#" onclick="showLogin(event)">Log in</a></div>
+  </div>
+  <div id="loginview" style="display:none"><h2 id="modaltitle2">Welcome back</h2><p class="muted">Log in to get back to your connections.</p><form id="loginform"><label class="field"><span>Email address</span><input id="loginemail" type="email" required autocomplete="email" placeholder="you@example.com"></label><label class="field"><span>Password</span><input id="loginpass" type="password" required autocomplete="current-password" placeholder="Your password"></label><button class="btn primary wide" type="submit">Log in</button></form><div class="signin">New to NodeTray? <a href="#" onclick="showSignup(event)">Create an account</a></div></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="nt.js"></script>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+function openModal(mode){document.getElementById('modalback').classList.add('show');mode==='login'?showLogin():showSignup()}
+function closeModal(){document.getElementById('modalback').classList.remove('show')}
+function showLogin(e){if(e)e.preventDefault();document.getElementById('signupview').style.display='none';document.getElementById('loginview').style.display='block'}
+function showSignup(e){if(e)e.preventDefault();document.getElementById('loginview').style.display='none';document.getElementById('signupview').style.display='block'}
+document.getElementById('photoInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast('Please choose an image file.');e.target.value='';return}if(f.size>5*1024*1024){toast('Please choose a photo under 5 MB.');e.target.value='';return}const r=new FileReader();r.onload=()=>document.getElementById('preview').innerHTML='<img alt="Profile photo preview" src="'+r.result+'">';r.readAsDataURL(f)});
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500)}
+
+(function(){
+  var back=document.getElementById('modalback'),opener=null;
+  var origOpen=window.openModal,origClose=window.closeModal;
+  window.openModal=function(mode){opener=document.activeElement;origOpen(mode);document.body.classList.add('modal-open');var f=back.querySelector('input:not([type=file])');setTimeout(function(){var v=document.getElementById(mode==='login'?'loginview':'signupview');var i=v.querySelector('input:not([type=file])');(i||f).focus()},0)};
+  window.closeModal=function(){origClose();document.body.classList.remove('modal-open');if(opener&&opener.focus)opener.focus()};
+  document.addEventListener('keydown',function(e){
+    if(!back.classList.contains('show'))return;
+    if(e.key==='Escape'){closeModal();return}
+    if(e.key==='Tab'){
+      var els=[].slice.call(back.querySelectorAll('button,a[href],input:not([type=file]),label[for=photoInput]')).filter(function(x){return x.offsetParent!==null});
+      if(!els.length)return;var first=els[0],last=els[els.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  });
+  var pb=document.getElementById('photoInput'),lbl=document.querySelector('label[for=photoInput]');
+  if(lbl){lbl.setAttribute('tabindex','0');lbl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pb.click()}})}
+  document.querySelectorAll('.activityrow .activity').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.activityrow .activity').forEach(function(x){x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true')})});
+})();
+
+// ---- Supabase auth ----
+document.getElementById('signupform').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!NT.configured()) return toast('Add your Supabase URL and anon key to config.js first.');
+  var f=e.target,btn=f.querySelector('button[type=submit]');btn.disabled=true;
+  try{
+    var r=await sb.auth.signUp({email:f.email.value.trim(),password:f.password.value,options:{data:{full_name:f.fullname.value.trim()},emailRedirectTo:new URL('app.html',location.href).href}});
+    if(r.error) throw r.error;
+    if(!r.data.session){toast('Almost there: check your email to confirm your account, then log in.');return}
+    var file=document.getElementById('photoInput').files[0];
+    if(file){try{await NT.uploadAvatar(file,r.data.user.id)}catch(_){}}
+    location.href='app.html';
+  }catch(err){toast(err.message||'Something went wrong. Please try again.')}
+  finally{btn.disabled=false}
+});
+document.getElementById('loginform').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!NT.configured()) return toast('Add your Supabase URL and anon key to config.js first.');
+  var btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
+  try{
+    var r=await sb.auth.signInWithPassword({email:document.getElementById('loginemail').value.trim(),password:document.getElementById('loginpass').value});
+    if(r.error) throw r.error;
+    location.href='app.html';
+  }catch(err){toast(err.message||'Could not log you in.')}
+  finally{btn.disabled=false}
+});
+// already signed in? point the buttons at the dashboard
+sb.auth.getSession().then(function(r){
+  if(!r.data.session) return;
+  var go=function(){location.href='app.html'};
+  var l=document.querySelector('.navright .secondary'),p=document.querySelector('.navright .primary');
+  if(l){l.textContent='Your dates';l.onclick=go}
+  if(p){p.textContent='Open dashboard';p.onclick=go}
+}).catch(function(){});
+</script>
+</body></html>
