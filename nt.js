@@ -122,7 +122,8 @@
     var url = await uploadAvatar(new File([blob], 'a.jpg', { type: 'image/jpeg' }), uid);
     localStorage.removeItem('nt_pending_avatar'); return url;
   }
-  window.NT = { actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
+  async function afterJoin(roomId){var d=await sb.from('dates').select('id,scheduled_for').eq('room_id',roomId).order('created_at',{ascending:false}).limit(1).maybeSingle();return d.data&&!d.data.scheduled_for?'date.html?id='+d.data.id:'room.html?id='+encodeURIComponent(roomId);}
+  window.NT = { afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
     uploadAvatar: uploadAvatar, avatarEl: avatarEl, requireSession: requireSession, signOut: signOut,
     codeFromInput: codeFromInput, fmtCode: fmtCode };
 })();

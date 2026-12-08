@@ -52,20 +52,17 @@
     h.insertAdjacentHTML('beforeend','<h1 style="margin:14px 0 4px">You &amp; '+E(pfirst)+'</h1><p class="lead" style="margin:0">Together since '+E(new Date(room.created_at).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'}))+' · '+past.length+' date'+(past.length===1?'':'s')+' so far</p>');
     root.appendChild(h);
     card('qotd','<small>Question of the day</small><p>'+E(QS[Math.floor(Date.now()/864e5)%QS.length])+'</p>');
-    if(live){
-      var c=card('panel','<h2>Your date is on</h2><p class="muted">'+(here?E(pfirst)+' is here with you.':'Waiting for '+E(pfirst)+' to arrive.')+' Change the activity anytime, you do not have to stick to one.</p><div class="acts" id="liveActs"></div><div class="callnote">Voice and video will connect here.</div><div class="bar"><button class="btn secondary danger" id="endDate">End this date</button></div>');
-      NT.actCards(c.querySelector('#liveActs'),live.activity,function(k){var l=live.activities||[];if(l[l.length-1]!==k)l=l.concat(k);upd(live.id,{activity:k,activities:l})});
-      c.querySelector('#endDate').onclick=function(){if(confirm('End this date for both of you?'))upd(live.id,{ended_at:new Date().toISOString()})};
-    }else{
-      var s=card('panel','<h2>Plan your next date</h2><p class="muted">Start one now, or pick a time. Come back tomorrow for something different.</p><div class="acts" id="planActs"></div><input class="when" type="datetime-local" id="when" aria-label="Date and time"><input class="when" id="note" maxlength="120" placeholder="Add a little note (optional)" aria-label="Note"><div class="bar"><button class="btn primary" id="goNow">Start now</button><button class="btn secondary" id="later">Plan for later</button></div>');
+    if(live){card('panel','<h2>Your date is on</h2><p class="muted">Step into the date together.</p><div class="bar"><a class="btn primary" href="date.html?id='+live.id+'">Join the date</a></div>')}
+    else{
+      var s=card('panel','<h2>Date again</h2><p class="muted">Pick what you feel like, then start now or choose a time.</p><div class="acts" id="planActs"></div><div class="bar"><button class="btn primary" id="goNow">Date now</button><button class="btn secondary" id="later">Schedule</button></div><div id="sch" hidden><input class="when" type="datetime-local" id="when" aria-label="Date and time"><div class="bar"><button class="btn primary small" id="okSch">Confirm</button></div></div>');
       NT.actCards(s.querySelector('#planActs'),pick,function(k){pick=k});
-      s.querySelector('#when').value=when;s.querySelector('#when').onchange=function(e){when=e.target.value};s.querySelector('#note').value=note;s.querySelector('#note').oninput=function(e){note=e.target.value};
-      s.querySelector('#goNow').onclick=function(){create(true)};
-      s.querySelector('#later').onclick=function(){if(!when)return NT.toast('Choose a date and time first.');create(false)};
+      s.querySelector('#goNow').onclick=async function(){this.disabled=true;var n=await sb.from('dates').insert({room_id:id,created_by:me,activity:pick,started_at:new Date().toISOString(),activities:[pick]}).select('id').single();if(n.error){NT.toast(NT.errMsg(n.error));this.disabled=false}else location.href='date.html?id='+n.data.id};
+      s.querySelector('#later').onclick=function(){s.querySelector('#sch').hidden=false};
+      s.querySelector('#okSch').onclick=function(){var w=s.querySelector('#when').value;if(!w)return NT.toast('Choose a date and time.');when=w;create(false)};
     }
     if(up.length){var u=card('panel','<h2>Coming up</h2><div class="list"></div>'),l=u.querySelector('.list');
       up.forEach(function(d){var it=document.createElement('div');it.className='item';it.innerHTML='<div class="grow"><div class="t">'+trail(d)+'</div><div class="s">'+(d.scheduled_for?E(fmt(d.scheduled_for)):'Whenever you are both ready')+(d.note?' · '+E(d.note):'')+'</div></div>';
-        if(!live){var b=document.createElement('button');b.className='btn primary small';b.textContent='Start';b.onclick=function(){upd(d.id,{started_at:new Date().toISOString(),activities:[d.activity]})};it.appendChild(b)}
+        if(!live){var b=document.createElement('button');b.className='btn primary small';b.textContent='Open date room';b.onclick=function(){location.href='date.html?id='+d.id};it.appendChild(b)}
         var x=document.createElement('button');x.className='btn secondary small danger';x.textContent='Cancel';x.onclick=function(){upd(d.id,{ended_at:new Date().toISOString()})};it.appendChild(x);l.appendChild(it)})}
     if(past.length){var p=card('panel','<h2>Your story so far</h2><div class="list"></div>'),pl=p.querySelector('.list');
       past.forEach(function(d){var it=document.createElement('div');it.className='item';it.innerHTML='<div class="grow"><div class="t">'+trail(d)+'</div><div class="s">'+E(fmt(d.started_at))+(d.note?' · '+E(d.note):'')+'</div></div>';pl.appendChild(it)})}

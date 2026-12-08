@@ -41,20 +41,20 @@
   function head(){
     card.innerHTML='';
     card.appendChild(NT.avatarEl(host,''));
-    var h=document.createElement('h1');h.textContent=(host.full_name||'Someone')+' invited you';card.appendChild(h);
-    var p=document.createElement('p');p.className='muted';p.textContent='A private virtual date for two. '+a.icon+' '+a.label+'. This invitation works once, for you only.';card.appendChild(p);
+    var h=document.createElement('h1');h.textContent=(host.full_name||'Someone')+' invited you on a date';card.appendChild(h);
+    var p=document.createElement('p');p.className='muted';p.textContent=session?'Continue to join your date.':(mode==='login'?'Log in to continue.':'Create an account to continue.');card.appendChild(p);
   }
   function note(kind,text){var old=card.querySelector('.msg');if(old)old.remove();if(!text)return;var d=document.createElement('div');d.className='msg '+kind;d.setAttribute('role','status');d.textContent=text;card.appendChild(d)}
 
   async function redeem(){
     var r=await sb.rpc('redeem_invite',{p_code:code});
     if(r.error){ var m=NT.errMsg(r.error); if((r.error.message||'').indexOf('invalid_invite')>-1) return invalid(); note('err',m); busy=false; return }
-    location.href='room.html?id='+encodeURIComponent(r.data);
+    location.href=await NT.afterJoin(r.data);
   }
 
   function showJoin(){
     head();
-    var b=document.createElement('button');b.className='btn primary wide';b.textContent='Join the room  →';
+    var b=document.createElement('button');b.className='btn primary wide';b.textContent='Continue  →';
     b.onclick=async function(){if(busy)return;busy=true;b.disabled=true;await redeem();b.disabled=false};
     card.appendChild(b);
     var l=document.createElement('p');l.className='muted';l.style.marginTop='14px';l.innerHTML='Not you? <a href="#" id="notme">Use a different account</a>';card.appendChild(l);
@@ -71,7 +71,7 @@
       '<label class="field"><span>Email address</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>'+
       '<label class="field"><span>Password</span><input name="password" type="password" required minlength="8" autocomplete="'+(mode==='signup'?'new-password':'current-password')+'" placeholder="'+(mode==='signup'?'At least 8 characters':'Your password')+'"></label>'+
       (mode==='signup'?'<label class="field"><span>Profile photo (optional)</span><input name="photo" type="file" accept="image/*" capture="user"></label><p class="muted" style="margin-top:14px">By creating an account you confirm you are 18 or over and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Free for 3 days, then €9.99/month unless you cancel.</p>':'')+
-      '<button class="btn primary wide" type="submit">'+(mode==='signup'?'Create account and join':'Log in and join')+'</button>';
+      '<button class="btn primary wide" type="submit">'+(mode==='signup'?'Create account to continue':'Log in to continue')+'</button>';
     f.onsubmit=async function(e){
       e.preventDefault(); if(busy) return; busy=true;
       var btn=f.querySelector('button[type=submit]');btn.disabled=true;note();

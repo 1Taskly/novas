@@ -27,9 +27,10 @@
 
   <section class="panel" aria-labelledby="startH">
     <h2 id="startH">Invite someone</h2>
-    <p class="muted">Choose what you'd like to do on your first date, then create an invitation. You can plan more dates together afterwards. Each invitation works once, for one person, and expires after 48 hours.</p>
+    <p class="muted">Choose what you'd like to do on your first date, then create an invitation. Then choose now or a time. You can plan more dates together afterwards. Each invitation works once, for one person, and expires after 48 hours.</p>
     <div class="acts" id="acts"></div>
-    <button class="btn primary" id="createBtn">Create invitation</button>
+    <div class="mode"><label><input type="radio" name="when" value="now" checked><span>Date now</span></label><label><input type="radio" name="when" value="later"><span>Schedule</span></label></div><input class="when" type="datetime-local" id="invWhen" aria-label="Date and time" hidden>
+    <button class="btn primary" id="createBtn" style="margin-top:14px">Create invitation</button>
     <div class="invitebox" id="newInvite" hidden>
       <strong>Your invitation is ready</strong>
       <div class="muted">Send it only to the person you want to meet. Once they join, it stops working.</div>
@@ -73,6 +74,7 @@
   var $=function(id){return document.getElementById(id)};
 
   $('logout').onclick=NT.signOut;
+  document.querySelectorAll('input[name=when]').forEach(function(x){x.onchange=function(){$('invWhen').hidden=document.querySelector('input[name=when]:checked').value!=='later'}});
   var mb=$('menuBtn'),mp=$('menuPanel');mb.onclick=function(e){e.stopPropagation();mp.hidden=!mp.hidden;mb.setAttribute('aria-expanded',String(!mp.hidden))};document.addEventListener('click',function(){mp.hidden=true;mb.setAttribute('aria-expanded','false')});document.addEventListener('keydown',function(e){if(e.key==='Escape')mp.hidden=true});
 
   // activity picker
@@ -105,9 +107,11 @@
   }
 
   $('createBtn').onclick=async function(){
+    var later=document.querySelector('input[name=when]:checked').value==='later',w=$('invWhen').value;
+    if(later&&!w){NT.toast('Choose a date and time.');return}
     var btn=this;btn.disabled=true;
     try{
-      var r=await sb.rpc('create_invite',{p_activity:pickedAct}); if(r.error) throw r.error;
+      var r=await sb.rpc('create_invite',{p_activity:pickedAct,p_when:(later&&w)?new Date(w).toISOString():null}); if(r.error) throw r.error;
       lastLink=inviteLink(r.data.code);
       $('newCode').textContent=NT.fmtCode(r.data.code);
       $('newLink').value=lastLink;
@@ -124,7 +128,7 @@
     e.preventDefault();
     var code=NT.codeFromInput($('codeIn').value); if(!code) return NT.toast('Enter a room code.');
     var btn=$('joinBtn');btn.disabled=true;
-    try{var r=await sb.rpc('redeem_invite',{p_code:code});if(r.error)throw r.error;location.href='room.html?id='+encodeURIComponent(r.data)}
+    try{var r=await sb.rpc('redeem_invite',{p_code:code});if(r.error)throw r.error;location.href=await NT.afterJoin(r.data)}
     catch(err){NT.toast(NT.errMsg(err));btn.disabled=false}
   };
 
@@ -179,9 +183,7 @@
   await loadProfile(); await loadLists();
 
   // live: tell the host when someone joins
-  sb.channel('dash-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'rooms',filter:'host_id=eq.'+me},async function(){
-    NT.toast('Someone joined your room!');await loadLists();
-  }).subscribe();
+  sb.channel('dash-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'rooms',filter:'host_id=eq.'+me},async function(p){var u=await NT.afterJoin(p.new.id);if(u.indexOf('date.html')>-1){location.href=u;return}NT.toast('Your date said yes. See you then ♥');await loadLists()}).subscribe();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)loadLists()});
 })();
 </script>

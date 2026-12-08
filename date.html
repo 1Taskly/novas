@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Your date — NodeTray</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="date">
+<main class="stage" id="d"><div class="muted" style="text-align:center;padding:80px 0">Setting the table…</div></main>
+<div class="fl" id="fl" aria-hidden="true"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="nt.js"></script>
+<script>
+(async function(){
+  var root=document.getElementById('d'),E=NT.esc;
+  function fail(t,s){root.innerHTML='<div class="card" style="margin:40px auto"><h1>'+E(t)+'</h1><p class="muted">'+E(s)+'</p><a class="btn primary wide" href="app.html">Back</a></div>'}
+  if(!NT.configured()) return fail('Not connected yet','Add your Supabase details to config.js.');
+  var session=await NT.requireSession(); if(!session) return;
+  var me=session.user.id,id=new URLSearchParams(location.search).get('id')||'';
+  if(!/^[0-9a-fA-F-]{36}$/.test(id)) return fail('Not found','This link does not lead to a date.');
+  var dq=await sb.from('dates').select('*').eq('id',id).maybeSingle(); var date=dq.data;
+  if(!date) return fail('Not found','This date does not exist, or it is not yours.');
+  var rq=await sb.from('rooms').select('id,host_id,guest_id').eq('id',date.room_id).maybeSingle(),room=rq.data;
+  var pid=room.host_id===me?room.guest_id:room.host_id,pr=await sb.from('profiles').select('id,full_name,avatar_url').in('id',[me,pid]),P={};(pr.data||[]).forEach(function(p){P[p.id]=p});
+  var mine=P[me]||{full_name:'You'},her=P[pid]||{full_name:'Your date'},pf=(her.full_name||'Your date').split(' ')[0],iAmHost=room.host_id===me;
+  if(!date.started_at&&!date.ended_at){date.started_at=new Date().toISOString();date.activities=[date.activity];await sb.from('dates').update({started_at:date.started_at,activities:date.activities}).eq('id',id)}
+  var here=false,draft='',sentGo=false,ch;
+  var QS=['What does a perfect lazy Sunday look like for you?','What is something you are quietly proud of?','Which place in the world do you want to see with someone?','What song takes you straight back to a memory?','What is your favourite way to be comforted?','What did you want to be when you were ten?','What is the kindest thing a stranger has done for you?','What would you cook for me, and why that dish?','What makes you feel truly understood?','Which three words would your best friend use for you?','What is a tradition you would love to start with someone?','What is one small thing that always makes your day better?'];
+  var TALK=['Tell me about the best day you have had this year.','What is a dream you have not said out loud yet?','What is your happiest childhood memory?','If we had a free weekend tomorrow, what would we do?','What are you most excited about right now?','What is something about you that surprises people?'];
+  var WYR=[['Travel to the past','Travel to the future'],['A cozy cabin in the snow','A beach house in the sun'],['Cook together every night','Explore a new restaurant every night'],['Be a great dancer','Be a great singer'],['Never have to sleep','Never have to eat'],['A surprise trip','A perfectly planned trip'],['Know every language','Play every instrument']];
+  var MOV=['Feel-good comedy','A classic love story','Something animated','A cosy mystery','A documentary you both pick','A film neither of you has seen'];
+  var A={movies:['🎬','Movies'],games:['🎮','Games'],questions:['💬','Questions'],talk:['🎙','Just talk']};
+  function S(){return date.state||{}}
+  async function set(fn){var f=await sb.from('dates').select('state').eq('id',id).maybeSingle(),s=(f.data&&f.data.state)||{};fn(s);date.state=s;draw();var u=await sb.from('dates').update({state:s}).eq('id',id);if(u.error)NT.toast(NT.errMsg(u.error))}
+  function tile(p,label,on){return '<div class="feed">'+(p.avatar_url?'<img src="'+E(p.avatar_url)+'" alt="">':'<div class="big">'+E(((p.full_name||'?').trim()[0]||'?').toUpperCase())+'</div>')+'<span class="nm">'+E(label)+'</span><span class="st'+(on?' on':'')+'">'+(on?'● here':'not here yet')+'</span></div>'}
+  function lines(b){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(var i=0;i<L.length;i++){var l=L[i];if(b[l[0]]!=='.'&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]])return b[l[0]]}return b.indexOf('.')<0?'D':null}
+  function qa(key,len,items){var s=S(),i=(s[key+'i']||0)%len,a=s[key+'a']||{},both=a[me]!=null&&a[pid]!=null;return {i:i,a:a,both:both}}
+  function panel(){
+    var s=S(),k=date.activity,h='';
+    if(k==='movies'){
+      var go=s.mv||0,left=Math.ceil((go-Date.now())/1000);
+      h='<h3>Movie night</h3>'+(go&&left>0?'<div class="big-n">'+left+'</div><p class="muted">Get ready to press play</p>':(go?'<div class="big-n" style="font-size:54px">▶ Play now</div><p class="muted">Both press play at the same moment.</p>':'<div class="q">Pick something together, open it on your own screens, then press play at the same moment.</div><p class="muted">Ideas: '+MOV.slice(0,3).join(' · ')+'</p>'))+'<div class="row2"><button class="btn primary small" data-a="mv">'+(go?'Restart countdown':'Start the countdown')+'</button></div>';
+    }else if(k==='games'){
+      var g=s.g||'ttt';h='<h3>Games</h3><div class="pills"><button data-a="g" data-v="ttt" aria-pressed="'+(g==='ttt')+'">Tic-tac-toe</button><button data-a="g" data-v="wyr" aria-pressed="'+(g==='wyr')+'">Would you rather</button></div>';
+      if(g==='ttt'){var t=s.tt||{b:'.........',t:'X'},w=lines(t.b),mySym=iAmHost?'X':'O',cells='';for(var c=0;c<9;c++)cells+='<button data-a="cell" data-v="'+c+'" '+((w||t.t!==mySym||t.b[c]!=='.')?'disabled':'')+'>'+(t.b[c]==='.'?'':t.b[c])+'</button>';
+        h+='<div class="ttt">'+cells+'</div><p class="muted">'+(w?(w==='D'?'A draw.':(w===mySym?'You win! ♥':pf+' wins this one.')):(t.t===mySym?'Your turn':'Waiting for '+E(pf)))+'</p><div class="row2"><button class="btn secondary small" data-a="newg">New game</button></div>'}
+      else h+=wyr();
+    }else if(k==='questions'){
+      var q=qa('q',QS.length),a2=q.a;h='<h3>Questions</h3><div class="q">'+E(QS[q.i])+'</div>';
+      if(a2[me]==null)h+='<textarea id="ans" maxlength="280" placeholder="Your answer. '+E(pf)+' will see it when you have both answered.">'+E(draft)+'</textarea><div class="row2"><button class="btn primary small" data-a="lock">Lock in</button></div>';
+      else if(!q.both)h+='<p class="muted">✓ Locked in. Waiting for '+E(pf)+'…</p>';
+      else h+='<div class="row2"><div class="ans"><b>You</b>'+E(a2[me])+'</div><div class="ans"><b>'+E(pf)+'</b>'+E(a2[pid])+'</div></div>';
+      h+='<div class="row2"><button class="btn secondary small" data-a="nextq">Next question</button></div>';
+    }else{
+      var ti=(s.ti||0)%TALK.length;h='<h3>Just talk</h3><div class="q">'+E(TALK[ti])+'</div><div class="row2"><button class="btn secondary small" data-a="nextt">Another idea</button></div>';
+    }
+    return h;
+  }
+  function wyr(){var q=qa('w',WYR.length),it=WYR[q.i],a=q.a,h='<div class="q">Would you rather…</div><div class="row2">';
+    [0,1].forEach(function(n){h+='<button class="btn '+(a[me]===n?'primary':'secondary')+'" data-a="pick" data-v="'+n+'" '+(a[me]!=null?'disabled':'')+'>'+E(it[n])+'</button>'});h+='</div>';
+    if(a[me]==null)h+='<p class="muted">Choose, then see what '+E(pf)+' picked.</p>';else if(!q.both)h+='<p class="muted">✓ Chosen. Waiting for '+E(pf)+'…</p>';else h+='<p class="muted">You chose “'+E(it[a[me]])+'”. '+E(pf)+' chose “'+E(it[a[pid]])+'”.'+(a[me]===a[pid]?' Same choice ♥':'')+'</p>';
+    return h+'<div class="row2"><button class="btn secondary small" data-a="nextw">Next one</button></div>'}
+  function clock(){var go=S().go_at,el=document.getElementById('clock');if(!el||!go)return;var m=Math.max(0,Math.floor((Date.now()-go)/1000));el.textContent='Together '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+  function draw(){
+    var ta=document.getElementById('ans'),had=ta&&document.activeElement===ta;if(ta)draft=ta.value;
+    var s=S(),go=s.go_at,now=Date.now(),h='';
+    if(date.ended_at){root.innerHTML='<div class="card" style="margin:50px auto"><div class="heart" style="font-size:44px;color:var(--pink)">♥</div><h1>That was lovely</h1><p class="muted">'+(date.activities||[date.activity]).map(function(k){return A[k][0]+' '+A[k][1]}).join(' → ')+'</p><button class="btn primary wide" id="again">Date again now</button><a class="btn secondary wide" style="margin-top:10px" href="room.html?id='+room.id+'">Schedule another</a><a class="btn secondary wide" style="margin-top:10px" href="app.html">Back to home</a></div>';
+      document.getElementById('again').onclick=async function(){this.disabled=true;var n=await sb.from('dates').insert({room_id:room.id,created_by:me,activity:date.activity,started_at:new Date().toISOString(),activities:[date.activity]}).select('id').single();if(n.error){NT.toast(NT.errMsg(n.error));this.disabled=false}else location.href='date.html?id='+n.data.id};return}
+    var feeds='<div class="feeds">'+tile(mine,'You',true)+tile(her,pf,here)+'</div>';
+    if(!go||now<go){
+      var left=go?Math.ceil((go-now)/1000):0;
+      root.innerHTML='<div class="topbar"><a href="room.html?id='+room.id+'">← Leave</a><span>♥ Date night</span><span></span></div>'+feeds+'<div class="act" style="margin-top:16px;display:grid;place-items:center">'+(go?'<div><div class="big-n">'+left+'</div><p class="muted">Here we go…</p></div>':'<div><div class="q">'+(here?'You are both here.':'Waiting for '+E(pf)+' to arrive…')+'</div><p class="muted">The date begins as soon as you are both here.</p></div>')+'</div>';
+      return;
+    }
+    var pills='';Object.keys(A).forEach(function(k){pills+='<button data-a="act" data-v="'+k+'" aria-pressed="'+(date.activity===k)+'">'+A[k][0]+' '+A[k][1]+'</button>'});
+    root.innerHTML='<div class="topbar"><a href="room.html?id='+room.id+'">← Leave</a><span id="clock"></span><button class="btn secondary small danger" data-a="end">End date</button></div>'+feeds+'<div class="pills">'+pills+'</div><div class="act">'+panel()+'</div><div class="reacts">'+['♥','🌹','😂','👏','🥂'].map(function(e){return '<button data-a="re" data-v="'+e+'" aria-label="Send '+e+'">'+e+'</button>'}).join('')+'</div>';
+    clock();var t2=document.getElementById('ans');if(t2){t2.oninput=function(){draft=t2.value};if(had)t2.focus()}
+  }
+  function float(e){var f=document.getElementById('fl'),sp=document.createElement('span');sp.textContent=e;sp.style.left=(8+Math.random()*80)+'%';f.appendChild(sp);setTimeout(function(){sp.remove()},3100)}
+  root.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+    if(a==='re'){float(v);ch.send({type:'broadcast',event:'react',payload:{e:v}});return}
+    if(a==='end'){if(confirm('End this date for both of you?')){date.ended_at=new Date().toISOString();draw();sb.from('dates').update({ended_at:date.ended_at}).eq('id',id)}return}
+    if(a==='act'){var l=(date.activities||[]);if(l[l.length-1]!==v)l=l.concat(v);date.activity=v;date.activities=l;draw();sb.from('dates').update({activity:v,activities:l}).eq('id',id);return}
+    if(a==='mv')return set(function(s){s.mv=Date.now()+5000});
+    if(a==='g')return set(function(s){s.g=v});
+    if(a==='newg')return set(function(s){s.tt={b:'.........',t:'X'}});
+    if(a==='cell')return set(function(s){var t=s.tt||{b:'.........',t:'X'},sym=iAmHost?'X':'O';if(t.t!==sym||t.b[+v]!=='.'||lines(t.b))return;t.b=t.b.slice(0,+v)+sym+t.b.slice(+v+1);t.t=sym==='X'?'O':'X';s.tt=t});
+    if(a==='lock'){var x=document.getElementById('ans').value.trim();if(!x)return NT.toast('Write something first.');draft='';return set(function(s){s.qa=s.qa||{};s.qa[me]=x})}
+    if(a==='nextq')return set(function(s){s.qi=(s.qi||0)+1;s.qa={}});
+    if(a==='pick')return set(function(s){s.wa=s.wa||{};if(s.wa[me]==null)s.wa[me]=+v});
+    if(a==='nextw')return set(function(s){s.wi=(s.wi||0)+1;s.wa={}});
+    if(a==='nextt')return set(function(s){s.ti=(s.ti||0)+1});
+  });
+  draw();
+  ch=sb.channel('date-'+id,{config:{presence:{key:me},broadcast:{self:false}}});
+  ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'dates',filter:'id=eq.'+id},function(p){date=Object.assign(date,p.new);draw()})
+    .on('broadcast',{event:'react'},function(m){float(m.payload.e)})
+    .on('presence',{event:'sync'},function(){var n=!!ch.presenceState()[pid];if(n!==here){here=n;if(here&&!S().go_at&&!sentGo){sentGo=true;set(function(s){if(!s.go_at)s.go_at=Date.now()+4000})}draw()}})
+    .subscribe(function(st){if(st==='SUBSCRIBED')ch.track({at:Date.now()})});
+  setInterval(function(){var go=S().go_at,n=Date.now();if(go&&n<go+1000)draw();else if(S().mv&&n<S().mv+1500)draw();else clock()},1000);
+})();
+</script>
+</body>
+</html>
