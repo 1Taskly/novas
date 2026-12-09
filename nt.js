@@ -54,9 +54,24 @@
     });
   }
 
+  async function faceCrop(file, size) {
+    var url = URL.createObjectURL(file);
+    var img = await new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { rej(new Error('Could not read that photo.')); }; i.src = url; });
+    var w = img.width, h = img.height, side = Math.min(w, h), cx = w / 2, cy = h > w ? h * 0.3 : h / 2;
+    try {
+      if ('FaceDetector' in window) {
+        var f = await new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }).detect(img);
+        if (f && f[0]) { var b = f[0].boundingBox; cx = b.x + b.width / 2; cy = b.y + b.height / 2; side = Math.min(Math.max(b.width, b.height) * 2.6, Math.min(w, h)); }
+      }
+    } catch (e) {}
+    var sx = Math.max(0, Math.min(w - side, cx - side / 2)), sy = Math.max(0, Math.min(h - side, cy - side / 2));
+    var c = document.createElement('canvas'); c.width = c.height = size;
+    c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size); URL.revokeObjectURL(url);
+    return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error('Could not process the photo.')); }, 'image/jpeg', 0.88); });
+  }
   async function uploadAvatar(file, uid) {
     if (!file || !file.type || file.type.indexOf('image/') !== 0) throw new Error('Please choose an image file.');
-    var blob = await resizeImage(file, 640);
+    var blob = await faceCrop(file, 640);
     var path = uid + '/avatar.jpg';
     var up = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
     if (up.error) throw up.error;
@@ -83,6 +98,15 @@
     var r = await sb.auth.getSession();
     if (!r.data.session) { location.replace('index.html'); return null; }
     return r.data.session;
+  }
+
+  async function requireCard(session) {
+    var r = await sb.from('billing').select('has_card').eq('user_id', session.user.id).maybeSingle();
+    if (!(r.data && r.data.has_card)) { location.replace('pay.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)); return false; }
+    return true;
+  }
+  async function billDate(dateId, action) {
+    try { var r = await sb.functions.invoke('charge-date', { body: { date_id: dateId, action: action } }); return r.data; } catch (e) { return null; }
   }
 
   async function signOut() { await sb.auth.signOut(); location.replace('index.html'); }
@@ -123,7 +147,7 @@
     localStorage.removeItem('nt_pending_avatar'); return url;
   }
   async function afterJoin(roomId){var d=await sb.from('dates').select('id,scheduled_for').eq('room_id',roomId).order('created_at',{ascending:false}).limit(1).maybeSingle();return d.data&&!d.data.scheduled_for?'date.html?id='+d.data.id:'room.html?id='+encodeURIComponent(roomId);}
-  window.NT = { afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
+  window.NT = { requireCard: requireCard, billDate: billDate, afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
     uploadAvatar: uploadAvatar, avatarEl: avatarEl, requireSession: requireSession, signOut: signOut,
     codeFromInput: codeFromInput, fmtCode: fmtCode };
 })();

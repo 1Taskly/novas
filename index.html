@@ -28,25 +28,34 @@
 body.modal-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 body{position:relative}body::before{content:'';position:absolute;inset:0 0 auto 0;height:min(115vh,980px);background:linear-gradient(180deg,rgba(13,11,22,.72) 0%,rgba(13,11,22,.86) 58%,#0d0b16 100%),url(images/hero-date.jpg) center top/cover no-repeat;z-index:-1;pointer-events:none}
-.hero{grid-template-columns:1fr;min-height:76vh;align-content:center}.hero>div{max-width:620px}
-body::before{background:linear-gradient(90deg,rgba(13,11,22,.93) 0%,rgba(13,11,22,.72) 46%,rgba(13,11,22,.28) 100%),linear-gradient(180deg,rgba(13,11,22,0) 55%,#0d0b16 100%),url(images/hero-date.jpg) center top/cover no-repeat!important;height:min(105vh,900px)!important}
+body::before{background:linear-gradient(180deg,rgba(13,11,22,.74) 0%,rgba(13,11,22,.84) 60%,#0d0b16 100%),url(images/hero-bg.jpg) center top/cover no-repeat!important}
+.visual{min-height:0}.room{height:auto;padding:18px}.person{height:190px}@media(max-width:520px){.person{height:150px}}
+.person img,.av img,.feed img{object-position:center 22%}
+.room .person{height:290px}.room .person img{object-position:center 14%}@media(max-width:520px){.room .person{height:230px}}
 </style>
 </head>
 <body id="top">
 <header class="wrap nav">
   <a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a>
   <nav class="navlinks"><a href="#experience">The experience</a><a href="#how">How it works</a><a href="#membership">Membership</a></nav>
-  <div class="navright"><button class="btn secondary" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Start free trial</button></div>
+  <div class="navright"><button class="btn secondary" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
 </header>
 <main>
 <section class="wrap hero">
   <div>
     <div class="eyebrow">A new way to spend time together</div>
     <h1>Less texting.<br><em>More connecting.</em></h1>
-    <p class="lead">Turn a simple invitation into a real experience. Watch together, play games, share conversations and enjoy private virtual dates — all in one place.</p>
-    <div class="heroactions"><button class="btn primary" onclick="openModal('signup')">Start your 3-day free trial&nbsp; →</button><a class="btn secondary" href="#experience">Explore the experience</a></div>
-    <div class="fine">3 days free, then €9.99/month · Cancel before the trial ends to avoid being charged</div>
+    <p class="lead">Turn a simple invitation into a real experience. Watch together, play games, share conversations and enjoy private virtual dates — all in one place. You share your screen, so you both see the same movie, game or video at the same time.</p>
+    <div class="heroactions"><button class="btn primary" onclick="openModal('signup')">Create your account&nbsp; →</button><a class="btn secondary" href="#experience">Explore the experience</a></div>
+    <div class="fine">$4.99 per successful date, charged to the card you save at sign-up.</div>
   </div>
+  <div class="visual"><div class="glow"></div><div class="room">
+    <div class="roomtop"><span>YOUR PRIVATE DATE ROOM</span><span class="roomtag">JUST THE TWO OF YOU</span></div>
+    <div class="people"><div class="person" style="grid-column:1/-1"><img onerror="this.remove()" src="images/date-hero.jpg" alt="Two people waving at each other on a video date"></div></div>
+    <div class="roomtitle">A little time, just for two.</div><div class="roomsub">Choose what you feel like doing together.</div>
+    <div class="activityrow"><button type="button" class="activity active" aria-pressed="true">🎬 Movies</button><button type="button" class="activity" aria-pressed="false">🎮 Games</button><button type="button" class="activity" aria-pressed="false">💬 Questions</button><button type="button" class="activity" aria-pressed="false">🎙 Just talk</button></div>
+    <div class="callbar"><div class="circle">🎙</div><div class="circle">📹</div><div class="circle end">☎</div></div>
+  </div></div>
 </section>
 <section class="section" id="experience"><div class="wrap">
   <div class="sectionhead"><div class="kicker">The experience</div><h2>A date night, without the distance.</h2><p>NodeTray gives two people more ways to connect than an endless chat thread. Pick an activity, settle in and enjoy the moment.</p></div>
@@ -61,12 +70,12 @@ body::before{background:linear-gradient(90deg,rgba(13,11,22,.93) 0%,rgba(13,11,2
   <div class="sectionhead"><div class="kicker">Simple by design</div><h2>From invitation to connection.</h2><p>No complicated matching process. Invite someone you want to spend time with and meet in your own private room.</p></div>
   <div class="steps">
     <article class="step"><div class="num">01 / INVITE</div><h3>Create a private date</h3><p>Choose an activity and share a secure invitation link or room code with the person you want to meet.</p></article>
-    <article class="step"><div class="num">02 / JOIN</div><h3>Sign up and step inside</h3><p>Your guest creates a NodeTray account, adds a profile photo and starts their full-access free trial.</p></article>
+    <article class="step"><div class="num">02 / JOIN</div><h3>Sign up and step inside</h3><p>Your guest creates a NodeTray account, adds a profile photo and steps into the date.</p></article>
     <article class="step"><div class="num">03 / CONNECT</div><h3>Enjoy the time together</h3><p>Talk, play, watch and discover whether you'd like to plan another virtual date.</p></article>
   </div>
 </div></section>
 <section class="section" id="membership"><div class="wrap"><div class="trial">
-  <div><div class="kicker">Try the full experience</div><h2>Three days. All the possibilities.</h2><p>Enjoy full access for 3 days free. After your trial ends, your membership renews at €9.99 per month and continues monthly until cancelled. Cancel before the 3-day trial ends to avoid the first charge.</p></div>
+  <div><div class="kicker">Simple pricing</div><h2>$4.99 per date.</h2><p>Save your payment details once when you sign up. Each time a date you both join begins and runs, $4.99 (US dollars) is charged to your card. Cancelled or missed dates cost nothing.</p></div>
   <button class="btn primary" onclick="openModal('signup')">Create your account&nbsp; →</button>
 </div></div></section>
 </main>
@@ -80,8 +89,8 @@ body::before{background:linear-gradient(90deg,rgba(13,11,22,.93) 0%,rgba(13,11,2
       <label class="field"><span>Email address</span><input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
       <label class="field"><span>Password</span><input required type="password" name="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
       <div class="photo"><div class="preview" id="preview">☺</div><div><label for="photoInput"><strong>Add your profile picture</strong><br><span class="muted">Take a photo or choose one from your device</span></label><input id="photoInput" type="file" accept="image/*" capture="user"></div></div>
-      <div class="securebox">✦ <strong>3 days free, then €9.99/month</strong><br>You'll have full access during your 3-day trial. After the trial, your membership renews at €9.99 every month until cancelled. Cancel before the trial ends to avoid being charged. Payment details are handled securely by our payment partner.</div>
-      <button class="btn primary wide" type="submit">Continue to secure checkout&nbsp; →</button>
+      <div class="securebox">✦ <strong>$4.99 per successful date</strong><br>Your payment details are saved at sign-up and charged $4.99 (US dollars) each time a date you both join begins. Cancelled or expired dates are free. Payment details are handled securely by our payment partner.</div>
+      <button class="btn primary wide" type="submit">Create account&nbsp; →</button>
     </form>
     <div class="signin">Already a member? <a href="#" onclick="showLogin(event)">Log in</a></div>
   </div>

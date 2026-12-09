@@ -21,7 +21,7 @@
   var root=document.getElementById('hub'),E=NT.esc;
   function fail(t,s){root.innerHTML='<div class="card" style="margin:40px auto"><h1>'+E(t)+'</h1><p class="muted">'+E(s)+'</p><a class="btn primary wide" href="app.html">Back</a></div>'}
   if(!NT.configured()) return fail('Not connected yet','Add your Supabase details to config.js.');
-  var session=await NT.requireSession(); if(!session) return;
+  var session=await NT.requireSession(); if(!session) return; if(!(await NT.requireCard(session))) return;
   var me=session.user.id,id=new URLSearchParams(location.search).get('id')||'';
   if(!/^[0-9a-fA-F-]{36}$/.test(id)) return fail('Not found','This link does not lead to a space.');
   var r=await sb.from('rooms').select('id,host_id,guest_id,created_at').eq('id',id).maybeSingle();
@@ -29,7 +29,7 @@
   var room=r.data,pid=room.host_id===me?room.guest_id:room.host_id;
   var pr=await sb.from('profiles').select('id,full_name,avatar_url').in('id',[me,pid]),P={};(pr.data||[]).forEach(function(p){P[p.id]=p});
   var mine=P[me]||{full_name:'You'},her=P[pid]||{full_name:'Your date'},pfirst=(her.full_name||'Your date').split(' ')[0];
-  var dates=[],here=false,pick='talk',when='',note='',ch;
+  var dates=[],here=false,pick='movies',when='',note='',ch;
   var QS=['What small moment from this week made you smile?','What does a perfect lazy Sunday look like for you?','What is something you are quietly proud of?','Which place in the world do you want to see with someone?','What song takes you straight back to a memory?','What is your favourite way to be comforted?','What did you want to be when you were ten?','What is the kindest thing a stranger has done for you?','What would you cook for me, and why that dish?','What is something you have never told anyone you wanted to try?','What makes you feel truly understood?','Which three words would your best friend use for you?','What is a tradition you would love to start with someone?','What is one thing you are looking forward to?'];
   function fmt(t){return new Date(t).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
   function trail(d){var l=(d.activities&&d.activities.length?d.activities:[d.activity]);return l.map(function(k){var a=NT.ACT[k]||NT.ACT.talk;return a.icon+' '+a.label}).join(' → ')}

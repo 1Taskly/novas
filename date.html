@@ -21,7 +21,7 @@
   var root=document.getElementById('d'),E=NT.esc;
   function fail(t,s){root.innerHTML='<div class="card" style="margin:40px auto"><h1>'+E(t)+'</h1><p class="muted">'+E(s)+'</p><a class="btn primary wide" href="app.html">Back</a></div>'}
   if(!NT.configured()) return fail('Not connected yet','Add your Supabase details to config.js.');
-  var session=await NT.requireSession(); if(!session) return;
+  var session=await NT.requireSession(); if(!session) return; if(!(await NT.requireCard(session))) return;
   var me=session.user.id,id=new URLSearchParams(location.search).get('id')||'';
   if(!/^[0-9a-fA-F-]{36}$/.test(id)) return fail('Not found','This link does not lead to a date.');
   var dq=await sb.from('dates').select('*').eq('id',id).maybeSingle(); var date=dq.data;
@@ -29,7 +29,23 @@
   var rq=await sb.from('rooms').select('id,host_id,guest_id').eq('id',date.room_id).maybeSingle(),room=rq.data;
   var pid=room.host_id===me?room.guest_id:room.host_id,pr=await sb.from('profiles').select('id,full_name,avatar_url').in('id',[me,pid]),P={};(pr.data||[]).forEach(function(p){P[p.id]=p});
   var mine=P[me]||{full_name:'You'},her=P[pid]||{full_name:'Your date'},pf=(her.full_name||'Your date').split(' ')[0],iAmHost=room.host_id===me;
-  if(!date.started_at&&!date.ended_at){date.started_at=new Date().toISOString();date.activities=[date.activity];await sb.from('dates').update({started_at:date.started_at,activities:date.activities}).eq('id',id)}
+  var TMDB=(window.NT_CONFIG||{}).tmdbKey||'',mqv='',mv={list:[],loaded:false,q:'',err:false,src:''};
+  function dueMs(){return date.scheduled_for?new Date(date.scheduled_for).getTime():0}
+  function maybeGo(){if(here&&!S().go_at&&!sentGo&&!(dueMs()&&Date.now()<dueMs())&&!date.ended_at){sentGo=true;set(function(s){if(!s.go_at)s.go_at=Date.now()+4000});sb.from('dates').update({started_at:new Date().toISOString(),activities:(date.activities&&date.activities.length)?date.activities:[date.activity]}).eq('id',id)}}
+  function hq(u){return String(u||'').replace(/\/\d+x\d+(bb)?\.(jpg|png)/,'/600x600bb.jpg')}
+  async function loadMovies(q){mv.q=(q||'').trim();mv.list=[];mv.err=false;draw();var n=mv.q?8:1;
+    try{
+      if(TMDB){var u=mv.q?'https://api.themoviedb.org/3/search/movie?api_key='+TMDB+'&query='+encodeURIComponent(mv.q):'https://api.themoviedb.org/3/movie/now_playing?api_key='+TMDB+'&language=en-US&page=1';
+        var j=await (await fetch(u)).json();mv.src='tmdb';
+        mv.list=(j.results||[]).filter(function(m){return m.poster_path}).slice(0,n).map(function(m){return {title:m.title,img:'https://image.tmdb.org/t/p/w780'+m.poster_path}})}
+      else if(mv.q){var j2=await (await fetch('https://itunes.apple.com/search?media=movie&entity=movie&limit=8&term='+encodeURIComponent(mv.q))).json();mv.src='itunes';
+        mv.list=(j2.results||[]).filter(function(r){return r.artworkUrl100}).slice(0,n).map(function(r){return {title:r.trackName,img:hq(r.artworkUrl100)}})}
+      else{var j3=await (await fetch('https://itunes.apple.com/us/rss/topmovies/limit=1/json')).json();mv.src='itunes';
+        var e=j3.feed.entry;e=e[0]||e;var im=e['im:image'];mv.list=[{title:e['im:name'].label,img:hq(im[im.length-1].label)}]}
+    }catch(e){mv.err=true}
+    if(!mv.q&&mv.list[0])mqv=mv.list[0].title;
+    draw()}
+  var billed=false;function billing(){if(billed||!S().go_at)return;billed=true;setTimeout(function(){NT.billDate(id,'start').then(function(){setTimeout(function(){NT.billDate(id,'charge')},62000)})},6000)}
   var here=false,draft='',sentGo=false,ch;
   var QS=['What does a perfect lazy Sunday look like for you?','What is something you are quietly proud of?','Which place in the world do you want to see with someone?','What song takes you straight back to a memory?','What is your favourite way to be comforted?','What did you want to be when you were ten?','What is the kindest thing a stranger has done for you?','What would you cook for me, and why that dish?','What makes you feel truly understood?','Which three words would your best friend use for you?','What is a tradition you would love to start with someone?','What is one small thing that always makes your day better?'];
   var TALK=['Tell me about the best day you have had this year.','What is a dream you have not said out loud yet?','What is your happiest childhood memory?','If we had a free weekend tomorrow, what would we do?','What are you most excited about right now?','What is something about you that surprises people?'];
@@ -38,14 +54,18 @@
   var A={movies:['🎬','Movies'],games:['🎮','Games'],questions:['💬','Questions'],talk:['🎙','Just talk']};
   function S(){return date.state||{}}
   async function set(fn){var f=await sb.from('dates').select('state').eq('id',id).maybeSingle(),s=(f.data&&f.data.state)||{};fn(s);date.state=s;draw();var u=await sb.from('dates').update({state:s}).eq('id',id);if(u.error)NT.toast(NT.errMsg(u.error))}
-  function tile(p,label,on){return '<div class="feed">'+(p.avatar_url?'<img src="'+E(p.avatar_url)+'" alt="">':'<div class="big">'+E(((p.full_name||'?').trim()[0]||'?').toUpperCase())+'</div>')+'<span class="nm">'+E(label)+'</span><span class="st'+(on?' on':'')+'">'+(on?'● here':'not here yet')+'</span></div>'}
+  function tile(p,label,on){return '<div class="feed'+(on?'':' away')+'">'+(p.avatar_url?'<img src="'+E(p.avatar_url)+'" alt="">':'<div class="big">'+E(((p.full_name||'?').trim()[0]||'?').toUpperCase())+'</div>')+'<span class="nm">'+E(label)+'</span></div>'}
   function lines(b){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(var i=0;i<L.length;i++){var l=L[i];if(b[l[0]]!=='.'&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]])return b[l[0]]}return b.indexOf('.')<0?'D':null}
   function qa(key,len,items){var s=S(),i=(s[key+'i']||0)%len,a=s[key+'a']||{},both=a[me]!=null&&a[pid]!=null;return {i:i,a:a,both:both}}
   function panel(){
     var s=S(),k=date.activity,h='';
     if(k==='movies'){
-      var go=s.mv||0,left=Math.ceil((go-Date.now())/1000);
-      h='<h3>Movie night</h3>'+(go&&left>0?'<div class="big-n">'+left+'</div><p class="muted">Get ready to press play</p>':(go?'<div class="big-n" style="font-size:54px">▶ Play now</div><p class="muted">Both press play at the same moment.</p>':'<div class="q">Pick something together, open it on your own screens, then press play at the same moment.</div><p class="muted">Ideas: '+MOV.slice(0,3).join(' · ')+'</p>'))+'<div class="row2"><button class="btn primary small" data-a="mv">'+(go?'Restart countdown':'Start the countdown')+'</button></div>';
+      var sel=s.movie,go=s.mv||0,left=Math.ceil((go-Date.now())/1000);
+      if(!mv.loaded){mv.loaded=true;loadMovies('')}
+      h='<h3>Movie night</h3>';
+      if(sel)h+='<div class="picked"><img src="'+E(sel.p)+'" alt=""><div><b>Tonight\'s pick</b><div class="q" style="margin:4px 0 8px">'+E(sel.t)+'</div>'+(go&&left>0?'<div class="big-n" style="font-size:52px">'+left+'</div>':(go?'<div class="big-n" style="font-size:34px">▶ Play now</div>':''))+'<button class="btn primary small" data-a="mv">'+(go?'Restart countdown':'Start the countdown')+'</button></div></div>';
+      h+='<div class="mvsearch"><input id="mq" placeholder="Search movies" aria-label="Search movies"><button class="btn secondary small" data-a="msearch">Search</button></div>';
+      h+='<div class="posters'+(mv.q?'':' one')+'">'+(mv.list.length?mv.list.map(function(m,i){return '<button class="poster" data-a="mpick" data-v="'+i+'" aria-label="'+E(m.title)+'"><img loading="lazy" src="'+E(m.img)+'" alt=""><span>'+E(m.title)+'</span></button>'}).join(''):'<p class="muted">'+(mv.err?'Could not load movies. Try searching.':(mv.q?'No movies found.':'Loading…'))+'</p>')+'</div><p class="muted" style="font-size:11px">'+(mv.q?'Results for “'+E(mv.q)+'”':'Now showing')+' · '+(mv.src==='tmdb'?'Movie data from TMDB, not endorsed or certified by TMDB.':'Artwork via Apple iTunes Search.')+'</p>';
     }else if(k==='games'){
       var g=s.g||'ttt';h='<h3>Games</h3><div class="pills"><button data-a="g" data-v="ttt" aria-pressed="'+(g==='ttt')+'">Tic-tac-toe</button><button data-a="g" data-v="wyr" aria-pressed="'+(g==='wyr')+'">Would you rather</button></div>';
       if(g==='ttt'){var t=s.tt||{b:'.........',t:'X'},w=lines(t.b),mySym=iAmHost?'X':'O',cells='';for(var c=0;c<9;c++)cells+='<button data-a="cell" data-v="'+c+'" '+((w||t.t!==mySym||t.b[c]!=='.')?'disabled':'')+'>'+(t.b[c]==='.'?'':t.b[c])+'</button>';
@@ -67,9 +87,14 @@
     if(a[me]==null)h+='<p class="muted">Choose, then see what '+E(pf)+' picked.</p>';else if(!q.both)h+='<p class="muted">✓ Chosen. Waiting for '+E(pf)+'…</p>';else h+='<p class="muted">You chose “'+E(it[a[me]])+'”. '+E(pf)+' chose “'+E(it[a[pid]])+'”.'+(a[me]===a[pid]?' Same choice ♥':'')+'</p>';
     return h+'<div class="row2"><button class="btn secondary small" data-a="nextw">Next one</button></div>'}
   function clock(){var go=S().go_at,el=document.getElementById('clock');if(!el||!go)return;var m=Math.max(0,Math.floor((Date.now()-go)/1000));el.textContent='Together '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-  function draw(){
-    var ta=document.getElementById('ans'),had=ta&&document.activeElement===ta;if(ta)draft=ta.value;
-    var s=S(),go=s.go_at,now=Date.now(),h='';
+  function draw(){billing();
+    var ta=document.getElementById('ans'),had=ta&&document.activeElement===ta;if(ta)draft=ta.value;var mi=document.getElementById('mq'),mhad=mi&&document.activeElement===mi;if(mi)mqv=mi.value;
+    var s=S(),go=s.go_at,now=Date.now(),h='',due=dueMs(),base=due||new Date(date.created_at).getTime();
+    if(!go&&now>base+300000){
+      if(!date.ended_at){date.ended_at=new Date().toISOString();sb.from('dates').update({ended_at:date.ended_at}).eq('id',id)}
+      root.innerHTML='<div class="card" style="margin:60px auto"><h1>This date has expired</h1><p class="muted">You were not both here within 5 minutes of the start time, so the room has closed. You can set a new date.</p><a class="btn primary wide" href="room.html?id='+room.id+'">Set a new date</a><a class="btn secondary wide" style="margin-top:10px" href="app.html">Back to home</a></div>';return}
+    if(!go&&due&&now<due){var sec=Math.ceil((due-now)/1000),hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60,z=function(x){return String(x).padStart(2,'0')};
+      root.innerHTML='<div class="lock"><div><p class="muted">Your date starts in</p><div class="count">'+z(hh)+':'+z(mm)+':'+z(ss)+'</div><p class="muted">'+E(new Date(due).toLocaleString([],{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'</p><p class="muted" style="max-width:420px;margin:18px auto">Get ready. You will share your screen to see the same thing together. The room opens at the start time and closes if you are not both here within 5 minutes.</p><a href="app.html">Back to home</a></div></div>';return}
     if(date.ended_at){root.innerHTML='<div class="card" style="margin:50px auto"><div class="heart" style="font-size:44px;color:var(--pink)">♥</div><h1>That was lovely</h1><p class="muted">'+(date.activities||[date.activity]).map(function(k){return A[k][0]+' '+A[k][1]}).join(' → ')+'</p><button class="btn primary wide" id="again">Date again now</button><a class="btn secondary wide" style="margin-top:10px" href="room.html?id='+room.id+'">Schedule another</a><a class="btn secondary wide" style="margin-top:10px" href="app.html">Back to home</a></div>';
       document.getElementById('again').onclick=async function(){this.disabled=true;var n=await sb.from('dates').insert({room_id:room.id,created_by:me,activity:date.activity,started_at:new Date().toISOString(),activities:[date.activity]}).select('id').single();if(n.error){NT.toast(NT.errMsg(n.error));this.disabled=false}else location.href='date.html?id='+n.data.id};return}
     var feeds='<div class="feeds">'+tile(mine,'You',true)+tile(her,pf,here)+'</div>';
@@ -80,7 +105,8 @@
     }
     var pills='';Object.keys(A).forEach(function(k){pills+='<button data-a="act" data-v="'+k+'" aria-pressed="'+(date.activity===k)+'">'+A[k][0]+' '+A[k][1]+'</button>'});
     root.innerHTML='<div class="topbar"><a href="room.html?id='+room.id+'">← Leave</a><span id="clock"></span><button class="btn secondary small danger" data-a="end">End date</button></div>'+feeds+'<div class="pills">'+pills+'</div><div class="act">'+panel()+'</div><div class="reacts">'+['♥','🌹','😂','👏','🥂'].map(function(e){return '<button data-a="re" data-v="'+e+'" aria-label="Send '+e+'">'+e+'</button>'}).join('')+'</div>';
-    clock();var t2=document.getElementById('ans');if(t2){t2.oninput=function(){draft=t2.value};if(had)t2.focus()}
+    clock();var m2=document.getElementById('mq');if(m2){m2.value=mqv;m2.onkeydown=function(e){if(e.key==='Enter')loadMovies(m2.value)};if(mhad)m2.focus()}
+    var t2=document.getElementById('ans');if(t2){t2.oninput=function(){draft=t2.value};if(had)t2.focus()}
   }
   function float(e){var f=document.getElementById('fl'),sp=document.createElement('span');sp.textContent=e;sp.style.left=(8+Math.random()*80)+'%';f.appendChild(sp);setTimeout(function(){sp.remove()},3100)}
   root.addEventListener('click',function(ev){
@@ -88,6 +114,8 @@
     if(a==='re'){float(v);ch.send({type:'broadcast',event:'react',payload:{e:v}});return}
     if(a==='end'){if(confirm('End this date for both of you?')){date.ended_at=new Date().toISOString();draw();sb.from('dates').update({ended_at:date.ended_at}).eq('id',id)}return}
     if(a==='act'){var l=(date.activities||[]);if(l[l.length-1]!==v)l=l.concat(v);date.activity=v;date.activities=l;draw();sb.from('dates').update({activity:v,activities:l}).eq('id',id);return}
+    if(a==='msearch')return loadMovies(document.getElementById('mq').value);
+    if(a==='mpick'){var m=mv.list[+v];return m&&set(function(s){s.movie={t:m.title,p:m.img}})}
     if(a==='mv')return set(function(s){s.mv=Date.now()+5000});
     if(a==='g')return set(function(s){s.g=v});
     if(a==='newg')return set(function(s){s.tt={b:'.........',t:'X'}});
@@ -102,9 +130,9 @@
   ch=sb.channel('date-'+id,{config:{presence:{key:me},broadcast:{self:false}}});
   ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'dates',filter:'id=eq.'+id},function(p){date=Object.assign(date,p.new);draw()})
     .on('broadcast',{event:'react'},function(m){float(m.payload.e)})
-    .on('presence',{event:'sync'},function(){var n=!!ch.presenceState()[pid];if(n!==here){here=n;if(here&&!S().go_at&&!sentGo){sentGo=true;set(function(s){if(!s.go_at)s.go_at=Date.now()+4000})}draw()}})
+    .on('presence',{event:'sync'},function(){var n=!!ch.presenceState()[pid];if(n!==here){here=n;maybeGo();draw()}})
     .subscribe(function(st){if(st==='SUBSCRIBED')ch.track({at:Date.now()})});
-  setInterval(function(){var go=S().go_at,n=Date.now();if(go&&n<go+1000)draw();else if(S().mv&&n<S().mv+1500)draw();else clock()},1000);
+  setInterval(function(){var go=S().go_at,n=Date.now();maybeGo();if(!go||n<go+1000)draw();else if(S().mv&&n<S().mv+1500)draw();else clock()},1000);
 })();
 </script>
 </body>

@@ -69,8 +69,8 @@
 <script>
 (async function(){
   if(!NT.configured()){document.getElementById('hello').textContent='Almost ready';document.querySelector('.lead').textContent='Add your Supabase URL and anon key to config.js to switch this page on.';document.querySelectorAll('.panel').forEach(function(p){p.hidden=true});return}
-  var session=await NT.requireSession(); if(!session) return;
-  var me=session.user.id, myProfile=null, pickedAct='talk', lastLink='';
+  var session=await NT.requireSession(); if(!session) return; if(!(await NT.requireCard(session))) return;
+  var me=session.user.id, myProfile=null, pickedAct='movies', lastLink='';
   var $=function(id){return document.getElementById(id)};
 
   $('logout').onclick=NT.signOut;

@@ -43,6 +43,7 @@
     card.appendChild(NT.avatarEl(host,''));
     var h=document.createElement('h1');h.textContent=(host.full_name||'Someone')+' invited you on a date';card.appendChild(h);
     var p=document.createElement('p');p.className='muted';p.textContent=session?'Continue to join your date.':(mode==='login'?'Log in to continue.':'Create an account to continue.');card.appendChild(p);
+    var p2=document.createElement('p');p2.className='muted';p2.textContent='You will share your screen with your date, so you both see the same movie, game or video at the same time.';card.appendChild(p2);
   }
   function note(kind,text){var old=card.querySelector('.msg');if(old)old.remove();if(!text)return;var d=document.createElement('div');d.className='msg '+kind;d.setAttribute('role','status');d.textContent=text;card.appendChild(d)}
 
@@ -70,7 +71,7 @@
     f.innerHTML=(mode==='signup'?'<label class="field"><span>Full name</span><input name="fullname" required autocomplete="name" placeholder="Your full name"></label>':'')+
       '<label class="field"><span>Email address</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>'+
       '<label class="field"><span>Password</span><input name="password" type="password" required minlength="8" autocomplete="'+(mode==='signup'?'new-password':'current-password')+'" placeholder="'+(mode==='signup'?'At least 8 characters':'Your password')+'"></label>'+
-      (mode==='signup'?'<label class="field"><span>Profile photo (optional)</span><input name="photo" type="file" accept="image/*" capture="user"></label><p class="muted" style="margin-top:14px">By creating an account you confirm you are 18 or over and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Free for 3 days, then €9.99/month unless you cancel.</p>':'')+
+      (mode==='signup'?'<label class="field"><span>Profile photo (optional)</span><input name="photo" type="file" accept="image/*" capture="user"></label><p class="muted" style="margin-top:14px">By creating an account you confirm you are 18 or over and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. You will be charged $4.99 (US dollars) for each successful date, using the payment details you save.</p>':'')+
       '<button class="btn primary wide" type="submit">'+(mode==='signup'?'Create account to continue':'Log in to continue')+'</button>';
     f.onsubmit=async function(e){
       e.preventDefault(); if(busy) return; busy=true;
