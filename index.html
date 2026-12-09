@@ -33,21 +33,42 @@ body::before{background:linear-gradient(180deg,rgba(13,11,22,.74) 0%,rgba(13,11,
 .person img,.av img,.feed img{object-position:center 22%}
 .room .person{height:290px}.room .person img{object-position:center 14%}@media(max-width:520px){.room .person{height:230px}}
 </style>
+<style>
+/* Payment pop-up + mobile layout */
+.modalback{background:rgba(5,3,10,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@media(max-width:520px){
+.modalback{align-items:flex-end;padding:0}
+.modal{width:100%;max-height:94vh;max-height:94dvh;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+.hero{padding:26px 17px 40px;gap:22px}
+.eyebrow{font-size:10px;padding:6px 10px}
+h1{font-size:34px;line-height:1.05;letter-spacing:-1.8px;margin:14px 0 12px}
+.lead{font-size:15px;line-height:1.55}.lead .more{display:none}
+.heroactions{flex-direction:column;gap:8px;margin:20px 0 12px}.heroactions .btn{width:100%;text-align:center}
+.heroactions .secondary{background:none;border:0;padding:8px;color:var(--muted);font-weight:600}
+.visual{min-height:0}.glow{display:none}
+.room{padding:14px;border-radius:24px}
+.room .person{height:150px}
+.people{margin:12px 0 12px}
+.roomtitle{font-size:17px}.roomsub,.callbar{display:none}
+.activityrow{margin-top:12px}
+.trial h2{font-size:26px}
+}
+</style>
 </head>
 <body id="top">
 <header class="wrap nav">
   <a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a>
   <nav class="navlinks"><a href="#experience">The experience</a><a href="#how">How it works</a><a href="#membership">Membership</a></nav>
-  <div class="navright"><button class="btn secondary" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Get started</button></div>
+  <div class="navright"><button class="btn secondary" onclick="openModal('login')">Log in</button><button class="btn primary" onclick="openModal('signup')">Start 3-day trial</button></div>
 </header>
 <main>
 <section class="wrap hero">
   <div>
     <div class="eyebrow">A new way to spend time together</div>
     <h1>Less texting.<br><em>More connecting.</em></h1>
-    <p class="lead">Turn a simple invitation into a real experience. Watch together, play games, share conversations and enjoy private virtual dates — all in one place. You share your screen, so you both see the same movie, game or video at the same time.</p>
-    <div class="heroactions"><button class="btn primary" onclick="openModal('signup')">Create your account&nbsp; →</button><a class="btn secondary" href="#experience">Explore the experience</a></div>
-    <div class="fine">$4.99 per successful date, charged to the card you save at sign-up.</div>
+    <p class="lead">Turn a simple invitation into a real experience. Watch together, play games and enjoy private virtual dates — all in one place. <span class="more">You share your screen, so you both see the same movie, game or video at the same time.</span></p>
+    <div class="heroactions"><button class="btn primary" onclick="openModal('signup')">Start your 3-day trial&nbsp; →</button><a class="btn secondary" href="#experience">Explore the experience</a></div>
+    <div class="fine">3 days free, then €4.99 per month. Cancel any time.</div>
   </div>
   <div class="visual"><div class="glow"></div><div class="room">
     <div class="roomtop"><span>YOUR PRIVATE DATE ROOM</span><span class="roomtag">JUST THE TWO OF YOU</span></div>
@@ -70,31 +91,19 @@ body::before{background:linear-gradient(180deg,rgba(13,11,22,.74) 0%,rgba(13,11,
   <div class="sectionhead"><div class="kicker">Simple by design</div><h2>From invitation to connection.</h2><p>No complicated matching process. Invite someone you want to spend time with and meet in your own private room.</p></div>
   <div class="steps">
     <article class="step"><div class="num">01 / INVITE</div><h3>Create a private date</h3><p>Choose an activity and share a secure invitation link or room code with the person you want to meet.</p></article>
-    <article class="step"><div class="num">02 / JOIN</div><h3>Sign up and step inside</h3><p>Your guest creates a NodeTray account, adds a profile photo and steps into the date.</p></article>
+    <article class="step"><div class="num">02 / JOIN</div><h3>Start a trial and step inside</h3><p>Your guest starts their own 3-day trial, adds a profile photo and steps into the date.</p></article>
     <article class="step"><div class="num">03 / CONNECT</div><h3>Enjoy the time together</h3><p>Talk, play, watch and discover whether you'd like to plan another virtual date.</p></article>
   </div>
 </div></section>
 <section class="section" id="membership"><div class="wrap"><div class="trial">
-  <div><div class="kicker">Simple pricing</div><h2>$4.99 per date.</h2><p>Save your payment details once when you sign up. Each time a date you both join begins and runs, $4.99 (US dollars) is charged to your card. Cancelled or missed dates cost nothing.</p></div>
-  <button class="btn primary" onclick="openModal('signup')">Create your account&nbsp; →</button>
+  <div><div class="kicker">Simple pricing</div><h2>3 days free, then €4.99/month.</h2><p>Start your 3-day trial and add your card to get in. Nothing is charged today, and if you cancel before the trial ends you pay nothing. After that, €4.99 (euros) is charged each month until you cancel.</p></div>
+  <button class="btn primary" onclick="openModal('signup')">Start your 3-day trial&nbsp; →</button>
 </div></div></section>
 </main>
 <footer class="wrap footer"><div><a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a><p>Make time for real connection.</p></div><div>© <span id="year"></span> NodeTray. All rights reserved.</div><div><a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="safety.html">Safety</a></div></footer>
-<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modaltitle">
+<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalbox" role="dialog" aria-modal="true" aria-labelledby="modaltitle">
   <div class="modalhead"><a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a><button class="close" onclick="closeModal()" aria-label="Close">×</button></div>
-  <div id="signupview">
-    <h2 id="modaltitle">Create your account</h2><p class="muted">A few details, then you're on your way to your first virtual date.</p>
-    <form id="signupform">
-      <label class="field"><span>Full name</span><input required name="fullname" autocomplete="name" placeholder="Your full name"></label>
-      <label class="field"><span>Email address</span><input required type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>
-      <label class="field"><span>Password</span><input required type="password" name="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
-      <div class="photo"><div class="preview" id="preview">☺</div><div><label for="photoInput"><strong>Add your profile picture</strong><br><span class="muted">Take a photo or choose one from your device</span></label><input id="photoInput" type="file" accept="image/*" capture="user"></div></div>
-      <div class="securebox">✦ <strong>$4.99 per successful date</strong><br>Your payment details are saved at sign-up and charged $4.99 (US dollars) each time a date you both join begins. Cancelled or expired dates are free. Payment details are handled securely by our payment partner.</div>
-      <button class="btn primary wide" type="submit">Create account&nbsp; →</button>
-    </form>
-    <div class="signin">Already a member? <a href="#" onclick="showLogin(event)">Log in</a></div>
-  </div>
-  <div id="loginview" style="display:none"><h2 id="modaltitle2">Welcome back</h2><p class="muted">Log in to get back to your connections.</p><form id="loginform"><label class="field"><span>Email address</span><input id="loginemail" type="email" required autocomplete="email" placeholder="you@example.com"></label><label class="field"><span>Password</span><input id="loginpass" type="password" required autocomplete="current-password" placeholder="Your password"></label><button class="btn primary wide" type="submit">Log in</button></form><div class="signin">New to NodeTray? <a href="#" onclick="showSignup(event)">Create an account</a></div></div>
+  <div id="loginview" style="display:none"><h2 id="modaltitle2">Welcome back</h2><p class="muted">Log in to get back to your connections.</p><form id="loginform"><label class="field"><span>Email address</span><input id="loginemail" type="email" required autocomplete="email" placeholder="you@example.com"></label><label class="field"><span>Password</span><input id="loginpass" type="password" required autocomplete="current-password" placeholder="Your password"></label><button class="btn primary wide" type="submit">Log in</button></form><div class="signin">New to NodeTray? <a href="checkout.html">Start your 3-day trial</a></div></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -102,48 +111,31 @@ body::before{background:linear-gradient(180deg,rgba(13,11,22,.74) 0%,rgba(13,11,
 <script src="nt.js"></script>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
-function openModal(mode){document.getElementById('modalback').classList.add('show');mode==='login'?showLogin():showSignup()}
+function openModal(mode){if(mode!=='login'){location.href='checkout.html';return}document.getElementById('modalback').classList.add('show')}
 function closeModal(){document.getElementById('modalback').classList.remove('show')}
-function showLogin(e){if(e)e.preventDefault();document.getElementById('signupview').style.display='none';document.getElementById('loginview').style.display='block'}
-function showSignup(e){if(e)e.preventDefault();document.getElementById('loginview').style.display='none';document.getElementById('signupview').style.display='block'}
-document.getElementById('photoInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast('Please choose an image file.');e.target.value='';return}if(f.size>5*1024*1024){toast('Please choose a photo under 5 MB.');e.target.value='';return}const r=new FileReader();r.onload=()=>document.getElementById('preview').innerHTML='<img alt="Profile photo preview" src="'+r.result+'">';r.readAsDataURL(f)});
+function showLogin(e){if(e)e.preventDefault()}
+function showSignup(e){if(e)e.preventDefault();location.href='checkout.html'}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500)}
 
 (function(){
   var back=document.getElementById('modalback'),opener=null;
   var origOpen=window.openModal,origClose=window.closeModal;
-  window.openModal=function(mode){opener=document.activeElement;origOpen(mode);document.body.classList.add('modal-open');var f=back.querySelector('input:not([type=file])');setTimeout(function(){var v=document.getElementById(mode==='login'?'loginview':'signupview');var i=v.querySelector('input:not([type=file])');(i||f).focus()},0)};
+  window.openModal=function(mode){if(mode!=='login'){location.href='checkout.html';return}opener=document.activeElement;origOpen(mode);document.body.classList.add('modal-open');setTimeout(function(){var i=document.getElementById('loginemail');if(i)i.focus()},0)};
   window.closeModal=function(){origClose();document.body.classList.remove('modal-open');if(opener&&opener.focus)opener.focus()};
   document.addEventListener('keydown',function(e){
     if(!back.classList.contains('show'))return;
     if(e.key==='Escape'){closeModal();return}
     if(e.key==='Tab'){
-      var els=[].slice.call(back.querySelectorAll('button,a[href],input:not([type=file]),label[for=photoInput]')).filter(function(x){return x.offsetParent!==null});
+      var els=[].slice.call(back.querySelectorAll('button,a[href],input:not([type=file])')).filter(function(x){return x.offsetParent!==null});
       if(!els.length)return;var first=els[0],last=els[els.length-1];
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
     }
   });
-  var pb=document.getElementById('photoInput'),lbl=document.querySelector('label[for=photoInput]');
-  if(lbl){lbl.setAttribute('tabindex','0');lbl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pb.click()}})}
   document.querySelectorAll('.activityrow .activity').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.activityrow .activity').forEach(function(x){x.classList.remove('active');x.setAttribute('aria-pressed','false')});b.classList.add('active');b.setAttribute('aria-pressed','true')})});
 })();
 
 // ---- Supabase auth ----
-document.getElementById('signupform').addEventListener('submit',async function(e){
-  e.preventDefault();
-  if(!NT.configured()) return toast('Add your Supabase URL and anon key to config.js first.');
-  var f=e.target,btn=f.querySelector('button[type=submit]');btn.disabled=true;
-  try{
-    var r=await sb.auth.signUp({email:f.email.value.trim(),password:f.password.value,options:{data:{full_name:f.fullname.value.trim()},emailRedirectTo:new URL('app.html',location.href).href}});
-    if(r.error) throw r.error;
-    if(!r.data.session){var pf=document.getElementById('photoInput').files[0];if(pf)await NT.stashAvatar(pf,f.email.value);toast('Almost there: check your email to confirm your account, then log in.');return}
-    var file=document.getElementById('photoInput').files[0];
-    if(file){try{await NT.uploadAvatar(file,r.data.user.id)}catch(_){await NT.stashAvatar(file,f.email.value)}}
-    location.href='app.html';
-  }catch(err){toast(err.message||'Something went wrong. Please try again.')}
-  finally{btn.disabled=false}
-});
 document.getElementById('loginform').addEventListener('submit',async function(e){
   e.preventDefault();
   if(!NT.configured()) return toast('Add your Supabase URL and anon key to config.js first.');

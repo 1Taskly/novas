@@ -101,13 +101,14 @@
   }
 
   async function requireCard(session) {
-    var r = await sb.from('billing').select('has_card').eq('user_id', session.user.id).maybeSingle();
-    if (!(r.data && r.data.has_card)) { location.replace('pay.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)); return false; }
-    return true;
+    var r = await sb.from('billing').select('subscription_status').eq('user_id', session.user.id).maybeSingle();
+    var s = r.data && r.data.subscription_status;
+    if (s === 'trialing' || s === 'active') return true;
+    location.replace('checkout.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search));
+    return false;
   }
-  async function billDate(dateId, action) {
-    try { var r = await sb.functions.invoke('charge-date', { body: { date_id: dateId, action: action } }); return r.data; } catch (e) { return null; }
-  }
+  // Retired: dates are no longer charged individually (membership is a monthly subscription).
+  async function billDate() { return null; }
 
   async function signOut() { await sb.auth.signOut(); location.replace('index.html'); }
 
