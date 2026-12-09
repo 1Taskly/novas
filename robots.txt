@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /checkout.html
+Disallow: /signup.html
+Disallow: /app.html
+Disallow: /date.html
+Disallow: /room.html
+Disallow: /join/
+
+Sitemap: https://nodetray.com/sitemap.xml
