@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d0b16">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Admin · NodeTray</title>
+<link rel="stylesheet" href="app.css">
+<style id="stickynav">.nav{position:sticky;top:0;z-index:60;background:var(--bg,#0d0b16);box-shadow:0 0 0 100vmax var(--bg,#0d0b16);clip-path:inset(0 -100vmax)}.navl{display:flex;align-items:center;gap:4px}.navback{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:-10px;border-radius:50%;color:var(--text,#f7f3ff);font-size:22px;line-height:1;text-decoration:none!important}.navback:hover{background:rgba(255,255,255,.08)}</style>
+<style>
+main{max-width:980px;margin:auto;padding:24px 18px calc(70px + env(safe-area-inset-bottom))}
+h1{font-size:32px;letter-spacing:-1.2px;margin:0 0 6px}
+h2{font-size:18px;margin:34px 0 12px}
+.sub{color:var(--muted);margin:0 0 16px}
+.pill{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(155,131,255,.2);color:#cfc3ff}
+.pill.test{background:#fff4d6;color:#5c4300}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:26px;letter-spacing:-.8px}.stat span{color:var(--muted);font-size:12.5px}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 10px;align-items:center}
+.bar2 input{flex:1;min-width:180px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 14px;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:linear-gradient(110deg,var(--pink),#b58cff);color:#180f20;border-color:transparent}
+.sc{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.sc.flagged{border-color:rgba(255,94,118,.5)}.sc.kept{border-color:rgba(158,240,207,.4)}
+.sc-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.who2{display:flex;gap:12px;align-items:center;min-width:0}.who2 .av{width:44px;height:44px;font-size:17px;flex:none}
+.who2 strong{font-size:16px;display:block;overflow-wrap:anywhere}.who2 small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.st{border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.st.trialing{background:rgba(158,240,207,.14);color:var(--mint)}.st.active{background:rgba(155,131,255,.2);color:#cfc3ff}.st.past_due{background:rgba(255,196,107,.18);color:#ffc46b}.st.canceled,.st.flagged{background:rgba(255,94,118,.16);color:var(--red)}.st.none,.st.new{background:rgba(255,255,255,.07);color:var(--muted)}.st.kept{background:rgba(158,240,207,.14);color:var(--mint)}.st.warn{background:rgba(255,196,107,.18);color:#ffc46b}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;margin:14px 0}
+dt{color:var(--muted);font-size:12px;margin:0}dd{margin:0;font-size:14px;overflow-wrap:anywhere}
+.acts2{display:flex;flex-wrap:wrap;gap:8px}
+.acts2 .btn{padding:9px 14px;font-size:13px}
+.danger2{color:var(--red)!important}.good2{color:var(--mint)!important}
+.tl{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.tl div,.log div{display:flex;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.tl div:last-child,.log div:last-child{border:0}
+.tl time,.log time{color:var(--muted);flex:none;width:118px;font-size:12.5px}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px 16px}
+.empty{color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:18px}
+.gate{max-width:480px;margin:50px auto;text-align:center}.gate .btn{margin-top:12px}
+.note{border-radius:14px;padding:12px 14px;font-size:13.5px;margin:0 0 14px}
+.note.on{background:#fff4d6;color:#5c4300}.note.off{background:rgba(158,240,207,.1);color:var(--mint)}
+.link2{background:none;border:0;color:#ff9bc4;cursor:pointer;font-size:13px;padding:6px 0}
+</style>
+</head>
+<body>
+<header class="nav"><span class="navl"><a class="navback" href="app.html" aria-label="Back">←</a><a class="brand" href="index.html" aria-label="NodeTray home">Node<span>Tray</span></a></span><span class="pill">Admin</span></header>
+<main>
+  <h1>Admin</h1>
+  <p class="sub">Every sign-up, login and payment attempt, from every device. Review people and keep or delete them.</p>
+  <div id="root"><div class="empty">Loading…</div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="nt.js"></script>
+<script>
+(async function(){
+  var root=document.getElementById('root'), E=NT.esc, cfg=window.NT_CONFIG||{};
+  var D={users:[],subs:{},bills:{},revs:{},logs:[]}, filter='all', q='', open={};
+  var BR={visa:'Visa',mastercard:'Mastercard',discover:'Discover',amex:'Amex',diners:'Diners',jcb:'JCB',unionpay:'UnionPay',card:'Card'};
+  var EV={signup:'Created an account',signup_duplicate_email:'Tried to sign up with an email that already exists',login:'Logged in',payment_page_viewed:'Opened the payment page',card_declined:'Card declined',card_authentication_failed:'Failed card authentication',trial_started:'Started the 3-day trial',trial_ended_charged:'Trial ended, charged',admin_kept:'You marked: keep',admin_flagged:'You flagged this person',admin_skip_trial:'You skipped to the end of the trial',admin_fail_payment:'You made the payment fail',admin_cancel:'You canceled the subscription',admin_deleted_user:'You deleted this user'};
+  function fd(iso){return iso?new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-'}
+  function addr(a){if(!a)return '-';return [a.line1,a.line2,(a.city||'')+(a.state?', '+a.state:''),a.postal_code,a.country].filter(Boolean).map(E).join('<br>')}
+  function left(iso){var ms=Date.parse(iso)-Date.now();if(ms<=0)return 'ended';var h=Math.floor(ms/36e5),d=Math.floor(h/24);return d>0?d+'d '+(h%24)+'h left':h+'h left'}
+  function label(l){var t=EV[l.event]||l.event,d=l.detail||{},x='';
+    if(l.event==='card_declined')x=': '+(d.reason||'')+' ('+(d.card||'')+')';
+    else if(l.event==='card_authentication_failed'||l.event==='trial_started')x=' ('+(d.card||'')+')';
+    else if(l.event==='trial_ended_charged')x=' €4.99 ('+(d.card||'')+')';
+    return E(t+x)}
+  function gate(html){root.innerHTML='<div class="gate">'+html+'</div>'}
+
+  var ses=(await sb.auth.getSession()).data.session;
+  if(!ses){gate('<h2>Log in first</h2><p class="sub">Log in with the account you use as the owner, then open this page again.</p><a class="btn primary" href="index.html#login">Log in</a>');return}
+  var ia=await sb.rpc('is_admin');
+  if(ia.error){gate('<h2>One setup step left</h2><p class="sub">Run <b>sql/upgrade-5-test-console.sql</b> once in the Supabase SQL editor, then reload this page.</p>');return}
+  if(!ia.data){
+    gate('<h2>Not authorised</h2><p class="sub">This page is for the site owner. If you are the owner and nobody has claimed it yet, claim it now (it only works the first time).</p><button class="btn primary" id="claim">Claim admin access</button><p id="cm" class="sub"></p>');
+    document.getElementById('claim').onclick=async function(){var r=await sb.rpc('claim_admin');if(r.data)location.reload();else document.getElementById('cm').textContent='Someone already claimed it. Ask them to add your email.'};
+    return}
+
+  async function load(){
+    var r=await Promise.all([sb.rpc('admin_users'),sb.from('test_subscriptions').select('*'),sb.from('admin_reviews').select('*'),sb.from('activity_log').select('*').order('created_at',{ascending:false}).limit(1500),sb.from('billing').select('user_id,subscription_status,trial_end,has_card')]);
+    D.users=r[0].data||[];D.subs={};(r[1].data||[]).forEach(function(x){D.subs[x.user_id]=x});
+    D.revs={};(r[2].data||[]).forEach(function(x){D.revs[x.user_id]=x});D.logs=r[3].data||[];
+    D.bills={};(r[4].data||[]).forEach(function(x){D.bills[x.user_id]=x});
+  }
+  function model(u){
+    var s=D.subs[u.id],b=D.bills[u.id],st='none',card='-',trial=null,charges=0;
+    if(s){st=s.status;if(st==='trialing'&&s.trial_end&&Date.parse(s.trial_end)<=Date.now())st='active';card=(BR[s.brand]||s.brand)+' •••• '+s.last4;trial=s.trial_end;charges=s.charges||0}
+    else if(b&&b.subscription_status){st=b.subscription_status;card=b.has_card?'Card on file (Stripe)':'-';trial=b.trial_end}
+    var mine=D.logs.filter(function(l){return l.user_id===u.id||(!l.user_id&&l.email&&l.email.toLowerCase()===(u.email||'').toLowerCase())});
+    var fails=mine.filter(function(l){return l.event==='card_declined'||l.event==='card_authentication_failed'}).length;
+    var dev=(mine.filter(function(l){return l.user_agent&&l.user_agent!=='Admin'})[0]||{}).user_agent;
+    return {u:u,s:s,st:st,card:card,trial:trial,charges:charges,mine:mine,fails:fails,dev:dev?dev.split(' | ')[0]:'-',rev:(D.revs[u.id]||{}).review||'new'}
+  }
+  function view(){
+    var M=D.users.map(model),paying=function(m){return m.st==='trialing'||m.st==='active'};
+    var cnt={all:M.length,notpaying:M.filter(function(m){return !paying(m)}).length,trial:M.filter(function(m){return m.st==='trialing'}).length,paid:M.filter(function(m){return m.st==='active'}).length,failed:M.filter(function(m){return m.fails>0}).length,flagged:M.filter(function(m){return m.rev==='flagged'}).length};
+    var list=M.filter(function(m){
+      if(filter==='notpaying'&&paying(m))return false;if(filter==='trial'&&m.st!=='trialing')return false;if(filter==='paid'&&m.st!=='active')return false;
+      if(filter==='failed'&&!m.fails)return false;if(filter==='flagged'&&m.rev!=='flagged')return false;
+      if(q){var t=((m.u.email||'')+' '+(m.u.full_name||'')).toLowerCase();if(t.indexOf(q)<0)return false}return true});
+    var h='<div class="note '+(cfg.testMode?'on':'off')+'"><b>'+(cfg.testMode?'Test mode is ON.':'Test mode is OFF.')+'</b> '+(cfg.testMode?'Payments are simulated, nobody is charged. Turn it off in config.js (testMode:false) before you open to real customers.':'Showing real subscriptions from Stripe.')+'</div>';
+    h+='<div class="stats"><div class="stat"><b>'+cnt.all+'</b><span>People signed up</span></div><div class="stat"><b>'+cnt.notpaying+'</b><span>Not paying</span></div><div class="stat"><b>'+cnt.trial+'</b><span>In free trial</span></div><div class="stat"><b>'+cnt.paid+'</b><span>Paying</span></div><div class="stat"><b>€'+(cnt.paid*4.99).toFixed(2)+'</b><span>Monthly revenue</span></div></div>';
+    var chips=[['all','All'],['notpaying','Not paying'],['trial','In trial'],['paid','Paying'],['failed','Failed card'],['flagged','Flagged']];
+    h+='<div class="bar2"><input id="sq" type="search" placeholder="Search name or email" value="'+E(q)+'" autocomplete="off"><button class="btn secondary" id="rf">Refresh</button></div><div class="chips">'+chips.map(function(c){return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(filter===c[0])+'">'+c[1]+' ('+cnt[c[0]]+')</button>'}).join('')+'</div>';
+    if(!list.length)h+='<div class="empty">'+(M.length?'Nobody matches this filter.':'Nobody has signed up yet. Create an account on the site and it shows up here.')+'</div>';
+    list.forEach(function(m){
+      var u=m.u,rv=m.rev;
+      h+='<div class="sc '+(rv==='flagged'?'flagged':rv==='kept'?'kept':'')+'" data-id="'+E(u.id)+'"><div class="sc-h"><div class="who2"><div class="av">'+(u.avatar_url?'<img src="'+E(u.avatar_url)+'" alt="">':E(((u.full_name||u.email||'?').trim()[0]||'?').toUpperCase()))+'</div><div><strong>'+E(u.full_name||'(no name)')+'</strong><small>'+E(u.email)+'</small></div></div>'
+        +'<div class="badges"><span class="st '+E(m.st)+'">'+(m.st==='none'?'No card yet':E(m.st.replace('_',' ')))+'</span>'+(rv!=='new'?'<span class="st '+E(rv)+'">'+(rv==='kept'?'Kept':'Flagged')+'</span>':'')+(m.fails?'<span class="st warn">'+m.fails+' failed card'+(m.fails>1?'s':'')+'</span>':'')+(u.confirmed?'':'<span class="st warn">Email not confirmed</span>')+'</div></div>'
+        +'<dl><div><dt>Signed up</dt><dd>'+fd(u.created_at)+'</dd></div><div><dt>Last login</dt><dd>'+fd(u.last_sign_in_at)+'</dd></div><div><dt>Device</dt><dd>'+E(m.dev)+'</dd></div><div><dt>Card</dt><dd>'+E(m.card)+'</dd></div>'
+        +'<div><dt>'+(m.st==='trialing'?'Trial ends':'Trial')+'</dt><dd>'+(m.trial?fd(m.trial)+(m.st==='trialing'?' ('+left(m.trial)+')':''):'-')+'</dd></div><div><dt>Charges</dt><dd>'+m.charges+'</dd></div><div><dt>Billing address</dt><dd>'+addr(m.s&&m.s.address)+'</dd></div></dl>'
+        +'<div class="acts2"><button class="btn secondary good2" data-a="keep">Keep</button><button class="btn secondary" data-a="flag">Flag</button>'
+        +(m.s&&m.st==='trialing'?'<button class="btn secondary" data-a="skip">Skip to end of trial</button>':'')
+        +(m.s&&(m.st==='trialing'||m.st==='active')?'<button class="btn secondary" data-a="fail">Make payment fail</button><button class="btn secondary" data-a="cancel">Cancel subscription</button>':'')
+        +'<button class="btn secondary danger2" data-a="del">Delete user</button></div>'
+        +'<button class="link2" data-a="tl">'+(open[u.id]?'Hide':'Show')+' activity ('+m.mine.length+')</button>'
+        +(open[u.id]?'<div class="tl">'+(m.mine.length?m.mine.map(function(l){return '<div><time>'+fd(l.created_at)+'</time><span>'+label(l)+' <span style="color:var(--muted)">· '+E((l.user_agent||'').split(' | ')[0])+'</span></span></div>'}).join(''):'<div>No activity recorded.</div>')+'</div>':'')+'</div>';
+    });
+    h+='<h2>Latest activity, everyone</h2>'+(D.logs.length?'<div class="log">'+D.logs.slice(0,60).map(function(l){return '<div><time>'+fd(l.created_at)+'</time><span><b>'+E(l.email||'unknown')+'</b> '+label(l)+' <span style="color:var(--muted)">· '+E((l.user_agent||'').split(' | ')[0])+'</span></span></div>'}).join('')+'</div>':'<div class="empty">Nothing recorded yet.</div>');
+    root.innerHTML=h;
+  }
+  async function act(id,a){
+    var u=D.users.filter(function(x){return x.id===id})[0],em=u&&u.email;
+    async function lg(ev){await sb.from('activity_log').insert({user_id:id,email:em,event:ev,detail:null,user_agent:'Admin'})}
+    if(a==='keep'){await sb.from('admin_reviews').upsert({user_id:id,review:'kept',updated_at:new Date().toISOString()});await lg('admin_kept')}
+    if(a==='flag'){await sb.from('admin_reviews').upsert({user_id:id,review:'flagged',updated_at:new Date().toISOString()});await lg('admin_flagged')}
+    if(a==='skip'){await sb.from('test_subscriptions').update({trial_end:new Date(Date.now()-1000).toISOString(),updated_at:new Date().toISOString()}).eq('user_id',id);await lg('admin_skip_trial')}
+    if(a==='fail'){await sb.from('test_subscriptions').update({status:'past_due',updated_at:new Date().toISOString()}).eq('user_id',id);await lg('admin_fail_payment')}
+    if(a==='cancel'){await sb.from('test_subscriptions').update({status:'canceled',updated_at:new Date().toISOString()}).eq('user_id',id);await lg('admin_cancel')}
+    if(a==='del'){if(!confirm('Delete '+(em||'this user')+' permanently? Their account, photo link and payment record are removed. The activity history stays.'))return;var r=await sb.rpc('admin_delete_user',{uid:id});if(r.error){alert('Could not delete: '+r.error.message);return}}
+    await load();view();
+  }
+  root.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='rf'){b.textContent='Refreshing…';load().then(view);return}
+    if(b.dataset.f){filter=b.dataset.f;view();return}
+    var c=b.closest('.sc');if(!c||!b.dataset.a)return;var id=c.getAttribute('data-id');
+    if(b.dataset.a==='tl'){open[id]=!open[id];view();return}
+    act(id,b.dataset.a);
+  });
+  root.addEventListener('input',function(e){if(e.target.id==='sq'){q=e.target.value.trim().toLowerCase();var p=e.target.selectionStart;view();var n=document.getElementById('sq');n.focus();n.setSelectionRange(p,p)}});
+  await load();view();
+  setInterval(function(){if(!document.hidden&&!document.activeElement.matches('input'))load().then(view)},30000);
+})();
+</script>
+</body>
+</html>

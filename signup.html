@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="app.css">
 <style>
 body{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),transparent),radial-gradient(700px 500px at 100% 100%,rgba(155,131,255,.14),transparent),var(--bg)}
-.sn{padding-top:env(safe-area-inset-top)}
+.sn{padding-top:env(safe-area-inset-top);height:calc(74px + env(safe-area-inset-top))}
 .su{min-height:calc(100vh - 74px);display:grid;place-items:center;padding:28px 18px calc(36px + env(safe-area-inset-bottom))}
 .box{width:min(100%,460px);background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:30px}
 .box h1{font-size:30px;letter-spacing:-1.2px;margin:0 0 8px;line-height:1.1}
@@ -31,12 +31,12 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),tr
 .msg{margin-top:16px}
 .back2{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-bottom:16px}.back2:hover{color:var(--text);text-decoration:none}
 </style>
+<style id="stickynav">.nav{position:sticky;top:0;z-index:60;background:var(--bg,#0d0b16);box-shadow:0 0 0 100vmax var(--bg,#0d0b16);clip-path:inset(0 -100vmax)}.navl{display:flex;align-items:center;gap:4px}.navback{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:-10px;border-radius:50%;color:var(--text,#f7f3ff);font-size:22px;line-height:1;text-decoration:none!important}.navback:hover{background:rgba(255,255,255,.08)}</style>
 </head>
 <body>
-<header class="nav sn"><a class="brand" href="index.html" aria-label="NodeTray home">Node<span>Tray</span></a><a class="btn secondary small" href="index.html#login">Log in</a></header>
+<header class="nav sn"><span class="navl"><a class="navback" href="index.html" aria-label="Back">←</a><a class="brand" href="index.html" aria-label="NodeTray home">Node<span>Tray</span></a></span><a class="btn secondary small" href="index.html#login">Log in</a></header>
 <main class="su">
   <div class="box">
-    <a class="back2" href="index.html">← Back</a>
     <h1>Create your account</h1>
     <p class="muted">It takes a minute. Next you add a card to start your free trial.</p>
     <div class="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg><span>3 days free. €0.00 due today, then €4.99 per month. Cancel any time.</span></div>
@@ -100,8 +100,10 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),tr
       if(r.error) throw r.error;
       // Supabase returns a user with no identities when this email is already registered
       if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){
+        try{NT.track('signup_duplicate_email',{email:email})}catch(_){}
         throw new Error('An account with this email already exists. Please log in instead.');
       }
+      try{NT.track('signup',{email:email,name:name,needs_email_confirmation:!r.data.session,device:NT.device()},r.data.session&&r.data.session.user)}catch(_){}
       if(!r.data.session){
         try{await NT.stashAvatar(pf,email)}catch(_){}
         note('ok','Almost there: we sent a confirmation email to '+email+'. Open it and confirm your address, then you will come straight back to add your card and start your trial.');

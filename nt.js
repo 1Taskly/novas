@@ -101,6 +101,12 @@
   }
 
   async function requireCard(session) {
+    if (testMode()) {
+      var ts = await testSub(session.user.id);
+      if (ts && (ts.status === 'trialing' || ts.status === 'active')) return true;
+      location.replace('checkout.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search));
+      return false;
+    }
     var r = await sb.from('billing').select('subscription_status').eq('user_id', session.user.id).maybeSingle();
     var s = r.data && r.data.subscription_status;
     if (s === 'trialing' || s === 'active') return true;
@@ -148,7 +154,42 @@
     localStorage.removeItem('nt_pending_avatar'); return url;
   }
   async function afterJoin(roomId){var d=await sb.from('dates').select('id,scheduled_for').eq('room_id',roomId).order('created_at',{ascending:false}).limit(1).maybeSingle();return d.data&&!d.data.scheduled_for?'date.html?id='+d.data.id:'room.html?id='+encodeURIComponent(roomId);}
-  window.NT = { requireCard: requireCard, billDate: billDate, afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
+
+  // ===== ACTIVITY RECORD + TEST MODE (config.js: testMode:true) =====
+  // Everything a person does (sign-up, login, payment page, card tries, declines, trial, charges) is written to Supabase
+  // (table activity_log), so admin.html shows it from any device. Run sql/upgrade-5-test-console.sql once.
+  // Only card brand + last 4 digits are ever recorded. The full card number is never stored or sent anywhere.
+  function testMode() { return !!cfg.testMode; }
+  function device() {
+    var u = navigator.userAgent || '', os = /iPhone|iPad|iPod/.test(u) ? 'iPhone/iPad' : /Android/.test(u) ? 'Android' : /Mac OS X/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : 'Other';
+    var br = /EdgA?\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /(CriOS|Chrome)\//.test(u) ? 'Chrome' : /(FxiOS|Firefox)\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+    return os + ' \u00b7 ' + br;
+  }
+  async function track(event, detail, user) {
+    try {
+      var u = user;
+      if (!u) { var s = await sb.auth.getSession(); u = s.data.session && s.data.session.user; }
+      await sb.from('activity_log').insert({ user_id: u ? u.id : null, email: u ? u.email : ((detail && detail.email) || null), event: event, detail: detail || null, user_agent: device() + ' | ' + String(navigator.userAgent || '').slice(0, 160) });
+    } catch (e) {}
+  }
+  async function testSub(uid) {
+    var r = await sb.from('test_subscriptions').select('*').eq('user_id', uid).maybeSingle();
+    var s = r.data; if (!s) return null;
+    if (s.status === 'trialing' && s.trial_end && Date.now() >= Date.parse(s.trial_end)) {
+      var now = new Date().toISOString();
+      var u = await sb.from('test_subscriptions').update({ status: 'active', charges: (s.charges || 0) + 1, last_charge: now, updated_at: now }).eq('user_id', uid).eq('status', 'trialing').select().maybeSingle();
+      if (u.data) { s = u.data; track('trial_ended_charged', { amount: 4.99, currency: 'EUR', card: s.brand + ' ' + s.last4 }, { id: uid, email: s.email }); }
+    }
+    return s;
+  }
+  async function testSave(user, info) {
+    var trialEnd = new Date(Date.now() + 3 * 864e5).toISOString(), now = new Date().toISOString();
+    var r = await sb.from('test_subscriptions').upsert({ user_id: user.id, email: user.email, full_name: info.name, brand: info.brand || 'card', last4: info.last4, status: 'trialing', trial_end: trialEnd, charges: 0, last_charge: null, address: info.address, updated_at: now });
+    if (r.error) throw new Error('Could not save the payment record. Run sql/upgrade-5-test-console.sql in the Supabase SQL editor first.');
+    track('trial_started', { card: (info.brand || 'card') + ' ' + info.last4, trial_end: trialEnd, address_country: info.address && info.address.country }, user);
+  }
+
+  window.NT = { testMode: testMode, testSub: testSub, testSave: testSave, track: track, device: device, requireCard: requireCard, billDate: billDate, afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
     uploadAvatar: uploadAvatar, avatarEl: avatarEl, requireSession: requireSession, signOut: signOut,
     codeFromInput: codeFromInput, fmtCode: fmtCode };
 })();

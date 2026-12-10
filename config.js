@@ -9,3 +9,8 @@ window.NT_CONFIG = {
 };
 // Stripe publishable key (pk_live_... / pk_test_...). Safe to put here. NEVER put the secret key (sk_...) in this file.
 window.NT_CONFIG.stripeKey = '';
+
+// TEST MODE: the payment page works without any Stripe key. Nobody is charged and nothing is sent to Stripe.
+// Everything people do (sign-up, login, payment page, card tries, declines, trial) is recorded in Supabase and shown at admin.html on any device.
+// SET THIS TO false BEFORE YOU OPEN TO REAL CUSTOMERS (otherwise anyone can start a free trial with any card number).
+window.NT_CONFIG.testMode = true;

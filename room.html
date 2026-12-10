@@ -14,9 +14,10 @@
 <link rel="manifest" href="/site.webmanifest">
 <title>Our space — NodeTray</title>
 <link rel="stylesheet" href="app.css">
+<style id="stickynav">.nav{position:sticky;top:0;z-index:60;background:var(--bg,#0d0b16);box-shadow:0 0 0 100vmax var(--bg,#0d0b16);clip-path:inset(0 -100vmax)}.navl{display:flex;align-items:center;gap:4px}.navback{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:-10px;border-radius:50%;color:var(--text,#f7f3ff);font-size:22px;line-height:1;text-decoration:none!important}.navback:hover{background:rgba(255,255,255,.08)}</style>
 </head>
 <body>
-<header class="nav"><a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a><a class="btn secondary small" href="app.html">← Back</a></header>
+<header class="nav"><span class="navl"><a class="navback" href="app.html" aria-label="Back">←</a><a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a></span><a class="btn secondary small" href="app.html">← Back</a></header>
 <main class="wrap" id="hub"><div class="muted" style="text-align:center;padding:60px 0">Opening your space…</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>

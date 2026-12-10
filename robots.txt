@@ -6,5 +6,6 @@ Disallow: /app.html
 Disallow: /date.html
 Disallow: /room.html
 Disallow: /join/
+Disallow: /admin.html
 
 Sitemap: https://nodetray.com/sitemap.xml
