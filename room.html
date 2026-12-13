@@ -35,11 +35,11 @@
   var room=r.data,pid=room.host_id===me?room.guest_id:room.host_id;
   var pr=await sb.from('profiles').select('id,full_name,avatar_url').in('id',[me,pid]),P={};(pr.data||[]).forEach(function(p){P[p.id]=p});
   var mine=P[me]||{full_name:'You'},her=P[pid]||{full_name:'Your date'},pfirst=(her.full_name||'Your date').split(' ')[0];
-  var dates=[],here=false,pick='movies',when='',note='',ch;
+  var remote=null,draft={id:'',pw:'',show:false},dates=[],here=false,pick='movies',when='',note='',ch;
   var QS=['What small moment from this week made you smile?','What does a perfect lazy Sunday look like for you?','What is something you are quietly proud of?','Which place in the world do you want to see with someone?','What song takes you straight back to a memory?','What is your favourite way to be comforted?','What did you want to be when you were ten?','What is the kindest thing a stranger has done for you?','What would you cook for me, and why that dish?','What is something you have never told anyone you wanted to try?','What makes you feel truly understood?','Which three words would your best friend use for you?','What is a tradition you would love to start with someone?','What is one thing you are looking forward to?'];
   function fmt(t){return new Date(t).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
   function trail(d){var l=(d.activities&&d.activities.length?d.activities:[d.activity]);return l.map(function(k){var a=NT.ACT[k]||NT.ACT.talk;return a.icon+' '+a.label}).join(' → ')}
-  async function load(){var q=await sb.from('dates').select('*').eq('room_id',id).order('created_at',{ascending:false});dates=q.data||[];render()}
+  async function load(){var q=await sb.from('dates').select('*').eq('room_id',id).order('created_at',{ascending:false});dates=q.data||[];remote=await NT.partnerRemote(id);render()}
   async function upd(did,patch){var u=await sb.from('dates').update(patch).eq('id',did);if(u.error)NT.toast(NT.errMsg(u.error));else load()}
   async function create(startNow){
     var row={room_id:id,created_by:me,activity:pick,note:note.trim()||null};
@@ -57,6 +57,18 @@
     pair.appendChild(NT.avatarEl(mine,''));pair.insertAdjacentHTML('beforeend','<span class="heart" aria-hidden="true">♥</span>');pair.appendChild(NT.avatarEl(her,''));h.appendChild(pair);
     h.insertAdjacentHTML('beforeend','<h1 style="margin:14px 0 4px">You &amp; '+E(pfirst)+'</h1><p class="lead" style="margin:0">Together since '+E(new Date(room.created_at).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'}))+' · '+past.length+' date'+(past.length===1?'':'s')+' so far</p>');
     root.appendChild(h);
+    var isHost=room.host_id===me,rc;
+    if(isHost){
+      var pw=remote&&remote.remote_password||'',tvUrl=remote&&remote.shared?'teamviewer10://control?device='+encodeURIComponent(remote.remote_id)+(pw?'&authorization='+encodeURIComponent(pw):''):'#';
+      rc=card('panel','<h2>Connect on TeamViewer</h2>'+(remote&&remote.shared?'<p class="muted">'+E(pfirst)+' is ready. Press Open in TeamViewer, or open TeamViewer on your computer, enter this ID, press Connect, then enter the password.</p><div class="list"><div class="item"><div class="grow"><div class="s">ID</div><div class="t">'+E(NT.fmtRemoteId(remote.remote_id))+'</div></div><button class="btn secondary small" id="cpId">Copy</button></div>'+(pw?'<div class="item"><div class="grow"><div class="s">Password</div><div class="t" id="pwv">'+(draft.show?E(pw):'••••••••')+'</div></div><button class="btn secondary small" id="shPw">'+(draft.show?'Hide':'Show')+'</button><button class="btn secondary small" id="cpPw">Copy</button></div>':'')+'</div><div class="bar"><a class="btn primary small" id="tvOpen" href="'+E(tvUrl)+'">Open in TeamViewer</a></div>':'<p class="muted">Waiting for '+E(pfirst)+' to enter their TeamViewer ID and password. You will be notified here the moment they do.</p>'));
+      var cb=function(sel,txt,m){var b=rc.querySelector(sel);if(b)b.onclick=function(){try{navigator.clipboard.writeText(txt);NT.toast(m)}catch(e){NT.toast('Press and hold to copy.')}}};
+      if(remote&&remote.shared){cb('#cpId',remote.remote_id,'ID copied.');cb('#cpPw',pw,'Password copied.');var sp=rc.querySelector('#shPw');if(sp)sp.onclick=function(){draft.show=!draft.show;render()}}
+    }else{
+      rc=card('panel','<h2>Your TeamViewer details</h2><p class="muted">Enter your TeamViewer ID and password so '+E(pfirst)+' can connect to you. Only '+E(pfirst)+' can see them. If TeamViewer shows a new password later, update it here.</p><label class="field"><span>TeamViewer ID</span><input id="tvId" inputmode="numeric" autocomplete="off" placeholder="123 456 789"></label><label class="field"><span>Password</span><input id="tvPw" type="password" autocomplete="off" autocapitalize="none"></label><div class="bar"><button class="btn primary small" id="tvSend">Send to '+E(pfirst)+'</button></div>');
+      var ti=rc.querySelector('#tvId'),tp=rc.querySelector('#tvPw');ti.value=draft.id;tp.value=draft.pw;
+      ti.oninput=function(){draft.id=NT.fmtRemoteId(ti.value);ti.value=draft.id};tp.oninput=function(){draft.pw=tp.value};
+      rc.querySelector('#tvSend').onclick=async function(){var b=this,idv=NT.cleanRemoteId(draft.id),pwv=draft.pw.trim();if(idv.length<8||!pwv){NT.toast('Enter your TeamViewer ID and password.');return}b.disabled=true;try{await NT.shareRemote(idv,pwv);NT.track('remote_updated',{remote_id:idv,invited_by:pfirst});draft={id:'',pw:'',show:false};NT.toast(pfirst+' has been notified.');render()}catch(e){NT.toast(e.message);b.disabled=false}};
+    }
     card('qotd','<small>Question of the day</small><p>'+E(QS[Math.floor(Date.now()/864e5)%QS.length])+'</p>');
     if(live){card('panel','<h2>Your date is on</h2><p class="muted">Step into the date together.</p><div class="bar"><a class="btn primary" href="date.html?id='+live.id+'">Join the date</a></div>')}
     else{
@@ -74,6 +86,7 @@
       past.forEach(function(d){var it=document.createElement('div');it.className='item';it.innerHTML='<div class="grow"><div class="t">'+trail(d)+'</div><div class="s">'+E(fmt(d.started_at))+(d.note?' · '+E(d.note):'')+'</div></div>';pl.appendChild(it)})}
   }
   await load();
+  sb.channel('rn-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me},async function(p){if(p.new.room_id===id){remote=await NT.partnerRemote(id);NT.toast(pfirst+' shared their TeamViewer details.');render()}}).subscribe();
   ch=sb.channel('hub-'+id,{config:{presence:{key:me}}});
   ch.on('postgres_changes',{event:'*',schema:'public',table:'dates',filter:'room_id=eq.'+id},load)
     .on('presence',{event:'sync'},function(){var n=!!ch.presenceState()[pid];if(n!==here){here=n;render()}})

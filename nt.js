@@ -34,6 +34,8 @@
     if (m.indexOf('own_invite') > -1) return "That's your own invitation. Send it to the person you want to meet.";
     if (m.indexOf('too_many_pending') > -1) return 'You already have 5 open invitations. Cancel one, or wait until one is used or expires.';
     if (m.indexOf('not_authenticated') > -1) return 'Please log in again.';
+    if (m.indexOf('bad_remote_id') > -1) return "That ID doesn't look right. It is a number with 9 or 10 digits, shown on the TeamViewer main screen.";
+    if (m.indexOf('bad_remote_password') > -1) return 'That password is too long.';
     return m || 'Something went wrong. Please try again.';
   }
 
@@ -111,6 +113,31 @@
     var r = await sb.from('onboarding_progress').upsert(patch);
     if (r.error) throw new Error('Could not save your progress. Run sql/upgrade-6-setup.sql in the Supabase SQL editor first.');
   }
+  // ----- TeamViewer ID + password shared inside NodeTray -----
+  function cleanRemoteId(v) { return String(v || '').replace(/\D/g, ''); }
+  function fmtRemoteId(v) { return cleanRemoteId(v).replace(/(\d{3})(?=\d)/g, '$1 '); }
+  async function shareRemote(id, pw) {
+    var r = await sb.rpc('share_remote', { p_id: id, p_password: pw || '' });
+    if (r.error) {
+      var m = r.error.message || '';
+      if (/schema cache|does not exist|Could not find/i.test(m)) throw new Error('Could not share your details. Run sql/upgrade-7-remote-access.sql in the Supabase SQL editor first.');
+      throw new Error(errMsg(r.error));
+    }
+  }
+  async function myRemote(uid) { var r = await sb.from('remote_access').select('remote_id,remote_password,updated_at').eq('user_id', uid).maybeSingle(); return r.error ? null : r.data; }
+  async function partnerRemote(roomId) { var r = await sb.rpc('partner_remote', { p_room: roomId }); return r.error ? null : r.data; }
+  // The latest space this person joined by invitation (they are the guest), plus who invited them.
+  async function guestRoom(uid) {
+    var r = await sb.from('rooms').select('id,host_id').eq('guest_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (r.error || !r.data) return null;
+    var p = await sb.from('profiles').select('full_name').eq('id', r.data.host_id).maybeSingle();
+    return { room_id: r.data.id, host_name: ((p.data && p.data.full_name) || '').split(' ')[0] || 'your date' };
+  }
+  // Any phone or tablet, whatever the brand (Android, iPhone, iPad, Windows Phone, ...).
+  function isMobile() {
+    var u = navigator.userAgent || '', ch = navigator.userAgentData && navigator.userAgentData.mobile;
+    return !!ch || /Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile|Opera Mini|BlackBerry|webOS|Silk|Kindle/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+  }
   function here() { return location.pathname.split('/').pop() + location.search; }
 
   // Everything a person must have done before using the app: payment (only while switched on) and the setup check.
@@ -129,6 +156,9 @@
       var st = await setupState(session.user.id);
       if (st.error) return true;   // table missing: do not lock everyone out. admin.html explains what to run.
       if (!(st.row && st.row.completed_at)) { location.replace('setup.html?next=' + encodeURIComponent(here())); return false; }
+      // Invited people must also have shared their TeamViewer ID before they can go on.
+      var gr = await guestRoom(session.user.id);
+      if (gr && !(await myRemote(session.user.id))) { location.replace('setup.html?next=' + encodeURIComponent(here())); return false; }
     }
     return true;
   }
@@ -208,7 +238,7 @@
     track('trial_started', { card: (info.brand || 'card') + ' ' + info.last4, trial_end: trialEnd, address_country: info.address && info.address.country }, user);
   }
 
-  window.NT = { testMode: testMode, testSub: testSub, testSave: testSave, track: track, device: device, requireCard: requireCard, setupState: setupState, saveSetup: saveSetup, screenCapable: screenCapable, billDate: billDate, afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
+  window.NT = { isMobile: isMobile, cleanRemoteId: cleanRemoteId, fmtRemoteId: fmtRemoteId, shareRemote: shareRemote, myRemote: myRemote, partnerRemote: partnerRemote, guestRoom: guestRoom, testMode: testMode, testSub: testSub, testSave: testSave, track: track, device: device, requireCard: requireCard, setupState: setupState, saveSetup: saveSetup, screenCapable: screenCapable, billDate: billDate, afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
     uploadAvatar: uploadAvatar, avatarEl: avatarEl, requireSession: requireSession, signOut: signOut,
     codeFromInput: codeFromInput, fmtCode: fmtCode };
 })();

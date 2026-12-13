@@ -25,6 +25,8 @@
   <h1 id="hello">Welcome</h1>
   <p class="lead">Invite someone to a private virtual date, or join one with a code.</p>
 
+  <div id="notes"></div>
+
   <div class="banner" id="photoBanner" hidden>
     <span>Add a profile photo so your date can see who they're talking to.</span>
     <label class="btn secondary small" for="photoFile">Add photo</label>
@@ -118,6 +120,7 @@
     var btn=this;btn.disabled=true;
     try{
       var r=await sb.rpc('create_invite',{p_activity:pickedAct,p_when:(later&&w)?new Date(w).toISOString():null}); if(r.error) throw r.error;
+      NT.track('invite_created',{activity:pickedAct,scheduled:!!(later&&w)},session.user);
       lastLink=inviteLink(r.data.code);
       $('newCode').textContent=NT.fmtCode(r.data.code);
       $('newLink').value=lastLink;
@@ -186,7 +189,21 @@
     });
   }
 
-  await loadProfile(); await loadLists();
+  async function loadNotes(){
+    var r=await sb.from('notifications').select('id,room_id,from_name,created_at').eq('kind','remote_ready').is('read_at',null).order('created_at',{ascending:false}).limit(5);
+    var box=$('notes');box.innerHTML='';if(r.error)return;
+    (r.data||[]).forEach(function(n){
+      var d=document.createElement('div');d.className='banner';
+      d.innerHTML='<span><strong>'+NT.esc(n.from_name||'Your date')+'</strong> is ready. Their TeamViewer ID and password are waiting in your space.</span>';
+      var a=document.createElement('a');a.className='btn primary small';a.href='room.html?id='+encodeURIComponent(n.room_id);a.textContent='Open our space';
+      a.onclick=function(){sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',n.id)};
+      var x=document.createElement('button');x.className='btn secondary small';x.textContent='Dismiss';
+      x.onclick=async function(){await sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',n.id);loadNotes()};
+      var g=document.createElement('span');g.style.cssText='display:flex;gap:8px';g.appendChild(a);g.appendChild(x);d.appendChild(g);box.appendChild(d);
+    });
+  }
+  await loadProfile(); await loadLists(); await loadNotes();
+  sb.channel('notes-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me},function(p){NT.toast((p.new.from_name||'Your date')+' is ready. Their TeamViewer details are in your space.');loadNotes()}).subscribe();
 
   // live: tell the host when someone joins
   sb.channel('dash-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'rooms',filter:'host_id=eq.'+me},async function(p){var u=await NT.afterJoin(p.new.id);if(u.indexOf('date.html')>-1){location.href=u;return}NT.toast('Your date said yes. See you then ♥');await loadLists()}).subscribe();

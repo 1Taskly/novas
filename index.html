@@ -76,6 +76,7 @@ h1{font-size:34px;line-height:1.05;letter-spacing:-1.8px;margin:14px 0 12px}
 }
 </style>
 <style id="stickynav">.nav{position:sticky;top:0;z-index:60;background:var(--bg,#0d0b16);box-shadow:0 0 0 100vmax var(--bg,#0d0b16);clip-path:inset(0 -100vmax)}.navl{display:flex;align-items:center;gap:4px}.navback{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:-10px;border-radius:50%;color:var(--text,#f7f3ff);font-size:22px;line-height:1;text-decoration:none!important}.navback:hover{background:rgba(255,255,255,.08)}</style>
+<style id="herojoin">.herojoin{margin-top:22px;max-width:460px}.herojoin label{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;margin:0 0 8px;color:#e9e1f5}.herojoin .jr{display:flex;gap:8px}.herojoin input{flex:1;min-width:0;padding:13px 16px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(16,13,24,.85);color:#fff;font:inherit;font-size:15px}.herojoin input::placeholder{color:#9a90ad}.herojoin input:focus{outline:2px solid #ff6eaa;outline-offset:1px}.herojoin .jerr{color:#ff9bb0;font-size:13.5px;margin:8px 4px 0;min-height:0}.herojoin .jerr:empty{display:none}</style>
 </head>
 <body id="top">
 <header class="wrap nav">
@@ -90,6 +91,7 @@ h1{font-size:34px;line-height:1.05;letter-spacing:-1.8px;margin:14px 0 12px}
     <h1>Less texting.<br><em>More connecting.</em></h1>
     <p class="lead">Turn a simple invitation into a real experience. Watch together, play games and enjoy private virtual dates — all in one place. <span class="more">You share your screen, so you both see the same movie, game or video at the same time.</span></p>
     <div class="heroactions"><button class="btn primary" onclick="openModal('signup')">Get started free&nbsp; →</button><a class="btn secondary" href="#experience">Explore the experience</a></div>
+    <form class="herojoin" id="heroJoin" autocomplete="off"><label for="heroCode">Got an invitation? Enter your room ID</label><div class="jr"><input id="heroCode" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Room or invitation ID" aria-label="Room or invitation ID"><button class="btn secondary" type="submit" id="heroGo">Join&nbsp;→</button></div><p class="jerr" id="heroErr" role="alert"></p></form>
     <div class="fine">Free to join. No card needed.</div>
   </div>
   <div class="visual"><div class="glow"></div><div class="room">
@@ -179,5 +181,24 @@ sb.auth.getSession().then(function(r){
   if(l){l.textContent='Your dates';l.onclick=go}
   if(p){p.textContent='Open dashboard';p.onclick=go}
 }).catch(function(){});
+</script>
+<script>
+(function(){
+  var f=document.getElementById('heroJoin');if(!f)return;
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();
+    var err=document.getElementById('heroErr'),btn=document.getElementById('heroGo');err.textContent='';
+    var code=NT.codeFromInput(document.getElementById('heroCode').value);
+    if(!code){err.textContent='Paste your invitation link or type your room ID.';return}
+    btn.disabled=true;
+    try{
+      if(NT.configured()){
+        var r=await sb.rpc('peek_invite',{p_code:code});
+        if(!r.error&&r.data&&r.data.valid===false){err.textContent=NT.errMsg({message:'invalid_invite'});btn.disabled=false;return}
+      }
+    }catch(_){}
+    location.href='join/'+code;
+  });
+})();
 </script>
 </body></html>

@@ -73,44 +73,34 @@ var TEAMVIEWER = {
   downloadUrl: 'https://www.teamviewer.com/en/download/',
   steps: {
     all: [
-      'Download {name} with the Download button above and open it. If it asks how you will use it, choose Personal / non-commercial use.',
-      'On its main screen you will see your ID (a number) and a password. Keep {name} open on date night.',
-      'To connect, one of you types the other\'s ID into {name} and presses Connect, then enters the password they give you. Share your ID and password only with your date.',
-      '{name} tells you when someone connects. Only let your date in, and close the session window any time to end it.',
-      'The password changes each time {name} restarts. Restart it after your date, and never give your ID or password to anyone else.',
-      'Tick the box below and press Continue.'
+      'Download {name} with the button above and open it. If asked, choose Personal / non-commercial use.',
+      'Your ID and password are on its main screen.',
+      'Type them in the boxes below and press Continue.',
+      'Keep {name} open on date night and only let your date connect.'
     ],
     windows: [
-      'Download {name} with the Download button above and open the file. Choose "Run only" or "Default installation", and when asked how you will use it, choose Personal / non-commercial use.',
-      'On its main screen you will see your ID (a number) and a password. Keep {name} open on date night.',
-      'To connect, one of you types the other\'s ID into {name} and presses Connect, then enters the password they give you. Share your ID and password only with your date.',
-      '{name} tells you when someone connects. Only let your date in, and close the session window any time to end it.',
-      'The password changes each time {name} restarts. Restart it after your date, and never give your ID or password to anyone else.',
-      'Tick the box below and press Continue.'
+      'Download {name} with the button above and open it. If asked, choose Personal / non-commercial use.',
+      'Your ID and password are on its main screen.',
+      'Type them in the boxes below and press Continue.',
+      'Keep {name} open on date night and only let your date connect.'
     ],
     mac: [
-      'Download {name} with the Download button above, open the file and follow the installer. When asked how you will use it, choose Personal / non-commercial use.',
-      'If your Mac asks, open System Settings, Privacy and Security, and allow {name} for Screen Recording (and Accessibility). Reopen {name} if it asks you to.',
-      'On its main screen you will see your ID (a number) and a password. To connect, one of you types the other\'s ID and presses Connect, then enters the password. Share them only with your date.',
-      '{name} tells you when someone connects. Only let your date in, and close the session window any time to end it.',
-      'The password changes each time {name} restarts. Restart it after your date, and never give your ID or password to anyone else.',
-      'Tick the box below and press Continue.'
+      'Download {name} with the button above, open the file and follow the installer.',
+      'If your Mac asks, allow {name} in System Settings, Privacy and Security (Screen Recording).',
+      'Your ID and password are on its main screen. Type them in the boxes below.',
+      'Press Continue, and keep {name} open on date night.'
     ],
     android: [
-      'Install "TeamViewer QuickSupport" from the Google Play Store and open it. Keep the app open on date night.',
-      'If it asks you to install an add-on for your phone brand, follow the on-screen steps. Allow screen sharing when asked.',
-      'Your ID (a number) is on the start screen. Share it only with your date. Phone sessions on the free version end after about five minutes, so just connect again when one ends.',
-      'When your date connects, a prompt asks you to allow it. Only allow your date.',
-      'Never give your ID to anyone else.',
-      'Tick the box below and press Continue.'
+      'Install "TeamViewer QuickSupport" from Google Play and open it.',
+      'Allow screen sharing if it asks.',
+      'Your ID is on the start screen. Type it below (add a password only if the app shows one).',
+      'Press Continue, and keep the app open on date night.'
     ],
     ios: [
-      'Install "TeamViewer QuickSupport" from the App Store and open it. Keep the app open on date night.',
-      'Your ID (a number) is on the start screen. Share it only with your date. Phone sessions on the free version end after about five minutes, so just connect again when one ends.',
-      'When asked, start screen sharing (press Start Broadcast) so your date can see your screen. Your date can watch, but iPhones cannot be controlled.',
-      'When your date connects, a prompt asks you to allow it. Only allow your date.',
-      'Never give your ID to anyone else.',
-      'Tick the box below and press Continue.'
+      'Install "TeamViewer QuickSupport" from the App Store and open it.',
+      'Your ID is on the start screen. Type it below (add a password only if the app shows one).',
+      'When your date connects, press Start Broadcast to share your screen.',
+      'Press Continue, and keep the app open on date night.'
     ]
   }
 };
