@@ -16,7 +16,7 @@
 <title>Create your account · NodeTray</title>
 <link rel="stylesheet" href="app.css">
 <style>
-body{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),transparent),radial-gradient(700px 500px at 100% 100%,rgba(155,131,255,.14),transparent),var(--bg)}
+html{background:#0d0b16}body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),transparent),radial-gradient(700px 500px at 100% 100%,rgba(155,131,255,.14),transparent),var(--bg)}
 .sn{padding-top:env(safe-area-inset-top);height:calc(74px + env(safe-area-inset-top))}
 .su{min-height:calc(100vh - 74px);display:grid;place-items:center;padding:28px 18px calc(36px + env(safe-area-inset-bottom))}
 .box{width:min(100%,460px);background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:30px}
@@ -38,8 +38,8 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),tr
 <main class="su">
   <div class="box">
     <h1>Create your account</h1>
-    <p class="muted">It takes a minute. Next you add a card to start your free trial.</p>
-    <div class="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg><span>3 days free. €0.00 due today, then €4.99 per month. Cancel any time.</span></div>
+    <p class="muted">It takes a minute. Next you check your camera and screen sharing, so your date runs smoothly.</p>
+    <div class="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Next: a one-minute check of your camera, microphone and screen sharing.</span></div>
     <form id="f" novalidate>
       <label class="field"><span>Full name</span><input id="fullname" name="name" required autocomplete="name" placeholder="Your full name"></label>
       <label class="field"><span>Email address</span><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
@@ -61,7 +61,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),tr
   var q=new URLSearchParams(location.search), next=q.get('next')||'app.html';
   if(!/^[a-z0-9_.-]+(\?[^#]*)?$/i.test(next)||next.indexOf('//')>-1) next='app.html';
   var nextQS=next==='app.html'?'':'?next='+encodeURIComponent(next);
-  var checkoutURL='checkout.html'+nextQS;
+  var checkoutURL='setup.html'+nextQS;  // payment is switched off for now: sign-up leads to the Get ready setup
   var busy=false;
   function note(kind,text){var n=$('note');n.innerHTML='';if(!text)return;var d=document.createElement('div');d.className='msg '+kind;d.textContent=text;n.appendChild(d)}
 
@@ -69,9 +69,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),tr
   try{
     var s0=(await sb.auth.getSession()).data.session;
     if(s0){
-      var b=await sb.from('billing').select('subscription_status').eq('user_id',s0.user.id).maybeSingle();
-      var st=b.data&&b.data.subscription_status;
-      location.replace(st==='trialing'||st==='active'?next:checkoutURL);return;
+      location.replace(checkoutURL);return;
     }
   }catch(_){}
 
@@ -106,7 +104,7 @@ body{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),tr
       try{NT.track('signup',{email:email,name:name,needs_email_confirmation:!r.data.session,device:NT.device()},r.data.session&&r.data.session.user)}catch(_){}
       if(!r.data.session){
         try{await NT.stashAvatar(pf,email)}catch(_){}
-        note('ok','Almost there: we sent a confirmation email to '+email+'. Open it and confirm your address, then you will come straight back to add your card and start your trial.');
+        note('ok','Almost there: we sent a confirmation email to '+email+'. Open it and confirm your address, then you will come straight back to set up screen sharing and get started.');
         return;
       }
       try{await NT.uploadAvatar(pf,r.data.session.user.id)}catch(_){try{await NT.stashAvatar(pf,email)}catch(__){}}

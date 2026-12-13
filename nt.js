@@ -100,18 +100,37 @@
     return r.data.session;
   }
 
+  // ----- "Get ready" setup (camera, microphone, screen sharing) -----
+  function screenCapable() { return !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
+  async function setupState(uid) {
+    var r = await sb.from('onboarding_progress').select('*').eq('user_id', uid).maybeSingle();
+    return { row: r.data || null, error: r.error || null };
+  }
+  async function saveSetup(user, patch) {
+    patch = Object.assign({ user_id: user.id, email: user.email, device: device(), updated_at: new Date().toISOString() }, patch);
+    var r = await sb.from('onboarding_progress').upsert(patch);
+    if (r.error) throw new Error('Could not save your progress. Run sql/upgrade-6-setup.sql in the Supabase SQL editor first.');
+  }
+  function here() { return location.pathname.split('/').pop() + location.search; }
+
+  // Everything a person must have done before using the app: payment (only while switched on) and the setup check.
   async function requireCard(session) {
-    if (testMode()) {
-      var ts = await testSub(session.user.id);
-      if (ts && (ts.status === 'trialing' || ts.status === 'active')) return true;
-      location.replace('checkout.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search));
-      return false;
+    if (cfg.paymentRequired !== false) {
+      if (testMode()) {
+        var ts = await testSub(session.user.id);
+        if (!(ts && (ts.status === 'trialing' || ts.status === 'active'))) { location.replace('checkout.html?next=' + encodeURIComponent(here())); return false; }
+      } else {
+        var r = await sb.from('billing').select('subscription_status').eq('user_id', session.user.id).maybeSingle();
+        var s = r.data && r.data.subscription_status;
+        if (!(s === 'trialing' || s === 'active')) { location.replace('checkout.html?next=' + encodeURIComponent(here())); return false; }
+      }
     }
-    var r = await sb.from('billing').select('subscription_status').eq('user_id', session.user.id).maybeSingle();
-    var s = r.data && r.data.subscription_status;
-    if (s === 'trialing' || s === 'active') return true;
-    location.replace('checkout.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search));
-    return false;
+    if (cfg.setupRequired !== false) {
+      var st = await setupState(session.user.id);
+      if (st.error) return true;   // table missing: do not lock everyone out. admin.html explains what to run.
+      if (!(st.row && st.row.completed_at)) { location.replace('setup.html?next=' + encodeURIComponent(here())); return false; }
+    }
+    return true;
   }
   // Retired: dates are no longer charged individually (membership is a monthly subscription).
   async function billDate() { return null; }
@@ -189,7 +208,7 @@
     track('trial_started', { card: (info.brand || 'card') + ' ' + info.last4, trial_end: trialEnd, address_country: info.address && info.address.country }, user);
   }
 
-  window.NT = { testMode: testMode, testSub: testSub, testSave: testSave, track: track, device: device, requireCard: requireCard, billDate: billDate, afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
+  window.NT = { testMode: testMode, testSub: testSub, testSave: testSave, track: track, device: device, requireCard: requireCard, setupState: setupState, saveSetup: saveSetup, screenCapable: screenCapable, billDate: billDate, afterJoin: afterJoin, actCards: actCards, stashAvatar: stashAvatar, flushAvatar: flushAvatar, ACT: ACT, esc: esc, toast: toast, configured: configured, errMsg: errMsg, resizeImage: resizeImage,
     uploadAvatar: uploadAvatar, avatarEl: avatarEl, requireSession: requireSession, signOut: signOut,
     codeFromInput: codeFromInput, fmtCode: fmtCode };
 })();

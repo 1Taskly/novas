@@ -66,15 +66,17 @@ dt{color:var(--muted);font-size:12px;margin:0}dd{margin:0;font-size:14px;overflo
 <script>
 (async function(){
   var root=document.getElementById('root'), E=NT.esc, cfg=window.NT_CONFIG||{};
-  var D={users:[],subs:{},bills:{},revs:{},logs:[]}, filter='all', q='', open={};
+  var PAY=cfg.paymentRequired!==false;
+  var D={users:[],subs:{},bills:{},revs:{},logs:[],setup:{}}, filter='all', q='', open={};
   var BR={visa:'Visa',mastercard:'Mastercard',discover:'Discover',amex:'Amex',diners:'Diners',jcb:'JCB',unionpay:'UnionPay',card:'Card'};
-  var EV={signup:'Created an account',signup_duplicate_email:'Tried to sign up with an email that already exists',login:'Logged in',payment_page_viewed:'Opened the payment page',card_declined:'Card declined',card_authentication_failed:'Failed card authentication',trial_started:'Started the 3-day trial',trial_ended_charged:'Trial ended, charged',admin_kept:'You marked: keep',admin_flagged:'You flagged this person',admin_skip_trial:'You skipped to the end of the trial',admin_fail_payment:'You made the payment fail',admin_cancel:'You canceled the subscription',admin_deleted_user:'You deleted this user'};
+  var EV={signup:'Created an account',signup_duplicate_email:'Tried to sign up with an email that already exists',login:'Logged in',payment_page_viewed:'Opened the payment page',card_declined:'Card declined',card_authentication_failed:'Failed card authentication',trial_started:'Started the 3-day trial',trial_ended_charged:'Trial ended, charged',admin_kept:'You marked: keep',admin_flagged:'You flagged this person',admin_skip_trial:'You skipped to the end of the trial',admin_fail_payment:'You made the payment fail',admin_cancel:'You canceled the subscription',admin_deleted_user:'You deleted this user',setup_page_viewed:'Opened the app setup',setup_download_clicked:'Pressed Download on the app',setup_camera_ok:'Camera and microphone worked',setup_camera_failed:'Camera or microphone failed',setup_screen_ok:'Screen sharing test worked',setup_screen_failed:'Screen sharing test failed',setup_screen_unsupported:'Device cannot share its screen (phone or tablet)',setup_screen_skipped:'Skipped screen sharing',setup_completed:'Finished the whole setup',date_video_started:'Joined the date video',date_video_failed:'Date video would not connect'};
   function fd(iso){return iso?new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-'}
   function addr(a){if(!a)return '-';return [a.line1,a.line2,(a.city||'')+(a.state?', '+a.state:''),a.postal_code,a.country].filter(Boolean).map(E).join('<br>')}
   function left(iso){var ms=Date.parse(iso)-Date.now();if(ms<=0)return 'ended';var h=Math.floor(ms/36e5),d=Math.floor(h/24);return d>0?d+'d '+(h%24)+'h left':h+'h left'}
   function label(l){var t=EV[l.event]||l.event,d=l.detail||{},x='';
     if(l.event==='card_declined')x=': '+(d.reason||'')+' ('+(d.card||'')+')';
     else if(l.event==='card_authentication_failed'||l.event==='trial_started')x=' ('+(d.card||'')+')';
+    else if(l.event==='setup_camera_failed'||l.event==='setup_screen_failed')x=': '+(d.error||'');
     else if(l.event==='trial_ended_charged')x=' €4.99 ('+(d.card||'')+')';
     return E(t+x)}
   function gate(html){root.innerHTML='<div class="gate">'+html+'</div>'}
@@ -89,10 +91,11 @@ dt{color:var(--muted);font-size:12px;margin:0}dd{margin:0;font-size:14px;overflo
     return}
 
   async function load(){
-    var r=await Promise.all([sb.rpc('admin_users'),sb.from('test_subscriptions').select('*'),sb.from('admin_reviews').select('*'),sb.from('activity_log').select('*').order('created_at',{ascending:false}).limit(1500),sb.from('billing').select('user_id,subscription_status,trial_end,has_card')]);
+    var r=await Promise.all([sb.rpc('admin_users'),sb.from('test_subscriptions').select('*'),sb.from('admin_reviews').select('*'),sb.from('activity_log').select('*').order('created_at',{ascending:false}).limit(1500),sb.from('billing').select('user_id,subscription_status,trial_end,has_card'),sb.from('onboarding_progress').select('*')]);
     D.users=r[0].data||[];D.subs={};(r[1].data||[]).forEach(function(x){D.subs[x.user_id]=x});
     D.revs={};(r[2].data||[]).forEach(function(x){D.revs[x.user_id]=x});D.logs=r[3].data||[];
     D.bills={};(r[4].data||[]).forEach(function(x){D.bills[x.user_id]=x});
+    D.setup={};(r[5].data||[]).forEach(function(x){D.setup[x.user_id]=x});
   }
   function model(u){
     var s=D.subs[u.id],b=D.bills[u.id],st='none',card='-',trial=null,charges=0;
@@ -101,26 +104,31 @@ dt{color:var(--muted);font-size:12px;margin:0}dd{margin:0;font-size:14px;overflo
     var mine=D.logs.filter(function(l){return l.user_id===u.id||(!l.user_id&&l.email&&l.email.toLowerCase()===(u.email||'').toLowerCase())});
     var fails=mine.filter(function(l){return l.event==='card_declined'||l.event==='card_authentication_failed'}).length;
     var dev=(mine.filter(function(l){return l.user_agent&&l.user_agent!=='Admin'})[0]||{}).user_agent;
-    return {u:u,s:s,st:st,card:card,trial:trial,charges:charges,mine:mine,fails:fails,dev:dev?dev.split(' | ')[0]:'-',rev:(D.revs[u.id]||{}).review||'new'}
+    var sp=D.setup[u.id]||null,ss='none';
+    if(sp){ss=sp.completed_at?'done':'started'}
+    var sfail=0;
+    return {sp:sp,ss:ss,sfail:sfail,u:u,s:s,st:st,card:card,trial:trial,charges:charges,mine:mine,fails:fails,dev:dev?dev.split(' | ')[0]:'-',rev:(D.revs[u.id]||{}).review||'new'}
   }
   function view(){
     var M=D.users.map(model),paying=function(m){return m.st==='trialing'||m.st==='active'};
-    var cnt={all:M.length,notpaying:M.filter(function(m){return !paying(m)}).length,trial:M.filter(function(m){return m.st==='trialing'}).length,paid:M.filter(function(m){return m.st==='active'}).length,failed:M.filter(function(m){return m.fails>0}).length,flagged:M.filter(function(m){return m.rev==='flagged'}).length};
+    var setupDone=function(m){return m.ss==='done'};
+    var cnt={setupdone:M.filter(setupDone).length,setupopen:M.filter(function(m){return !setupDone(m)}).length,stuck:M.filter(function(m){return m.ss==='screen'}).length,all:M.length,notpaying:M.filter(function(m){return !paying(m)}).length,trial:M.filter(function(m){return m.st==='trialing'}).length,paid:M.filter(function(m){return m.st==='active'}).length,failed:M.filter(function(m){return m.fails>0}).length,flagged:M.filter(function(m){return m.rev==='flagged'}).length};
     var list=M.filter(function(m){
+      if(filter==='setupopen'&&setupDone(m))return false;if(filter==='setupdone'&&!setupDone(m))return false;if(filter==='stuck'&&m.ss!=='screen')return false;
       if(filter==='notpaying'&&paying(m))return false;if(filter==='trial'&&m.st!=='trialing')return false;if(filter==='paid'&&m.st!=='active')return false;
       if(filter==='failed'&&!m.fails)return false;if(filter==='flagged'&&m.rev!=='flagged')return false;
       if(q){var t=((m.u.email||'')+' '+(m.u.full_name||'')).toLowerCase();if(t.indexOf(q)<0)return false}return true});
-    var h='<div class="note '+(cfg.testMode?'on':'off')+'"><b>'+(cfg.testMode?'Test mode is ON.':'Test mode is OFF.')+'</b> '+(cfg.testMode?'Payments are simulated, nobody is charged. Turn it off in config.js (testMode:false) before you open to real customers.':'Showing real subscriptions from Stripe.')+'</div>';
-    h+='<div class="stats"><div class="stat"><b>'+cnt.all+'</b><span>People signed up</span></div><div class="stat"><b>'+cnt.notpaying+'</b><span>Not paying</span></div><div class="stat"><b>'+cnt.trial+'</b><span>In free trial</span></div><div class="stat"><b>'+cnt.paid+'</b><span>Paying</span></div><div class="stat"><b>€'+(cnt.paid*4.99).toFixed(2)+'</b><span>Monthly revenue</span></div></div>';
-    var chips=[['all','All'],['notpaying','Not paying'],['trial','In trial'],['paid','Paying'],['failed','Failed card'],['flagged','Flagged']];
+    var h=(PAY?'':'<div class="note on"><b>Payment is switched off.</b> Sign-up goes straight to the screen-sharing app setup. Turn payment back on with paymentRequired in config.js.</div>')+'<div class="note '+(cfg.testMode?'on':'off')+'" '+(PAY?'':'hidden')+'><b>'+(cfg.testMode?'Test mode is ON.':'Test mode is OFF.')+'</b> '+(cfg.testMode?'Payments are simulated, nobody is charged. Turn it off in config.js (testMode:false) before you open to real customers.':'Showing real subscriptions from Stripe.')+'</div>';
+    h+=PAY?'<div class="stats"><div class="stat"><b>'+cnt.all+'</b><span>People signed up</span></div><div class="stat"><b>'+cnt.notpaying+'</b><span>Not paying</span></div><div class="stat"><b>'+cnt.trial+'</b><span>In free trial</span></div><div class="stat"><b>'+cnt.paid+'</b><span>Paying</span></div><div class="stat"><b>€'+(cnt.paid*4.99).toFixed(2)+'</b><span>Monthly revenue</span></div></div>':'<div class="stats"><div class="stat"><b>'+cnt.all+'</b><span>People signed up</span></div><div class="stat"><b>'+cnt.setupdone+'</b><span>Finished setup</span></div><div class="stat"><b>'+cnt.setupopen+'</b><span>Not finished</span></div></div>';
+    var chips=PAY?[['all','All'],['notpaying','Not paying'],['trial','In trial'],['paid','Paying'],['failed','Failed card'],['flagged','Flagged']]:[['all','All'],['setupopen','Not finished'],['setupdone','Finished setup'],['flagged','Flagged']];
     h+='<div class="bar2"><input id="sq" type="search" placeholder="Search name or email" value="'+E(q)+'" autocomplete="off"><button class="btn secondary" id="rf">Refresh</button></div><div class="chips">'+chips.map(function(c){return '<button class="chip" data-f="'+c[0]+'" aria-pressed="'+(filter===c[0])+'">'+c[1]+' ('+cnt[c[0]]+')</button>'}).join('')+'</div>';
     if(!list.length)h+='<div class="empty">'+(M.length?'Nobody matches this filter.':'Nobody has signed up yet. Create an account on the site and it shows up here.')+'</div>';
     list.forEach(function(m){
       var u=m.u,rv=m.rev;
       h+='<div class="sc '+(rv==='flagged'?'flagged':rv==='kept'?'kept':'')+'" data-id="'+E(u.id)+'"><div class="sc-h"><div class="who2"><div class="av">'+(u.avatar_url?'<img src="'+E(u.avatar_url)+'" alt="">':E(((u.full_name||u.email||'?').trim()[0]||'?').toUpperCase()))+'</div><div><strong>'+E(u.full_name||'(no name)')+'</strong><small>'+E(u.email)+'</small></div></div>'
-        +'<div class="badges"><span class="st '+E(m.st)+'">'+(m.st==='none'?'No card yet':E(m.st.replace('_',' ')))+'</span>'+(rv!=='new'?'<span class="st '+E(rv)+'">'+(rv==='kept'?'Kept':'Flagged')+'</span>':'')+(m.fails?'<span class="st warn">'+m.fails+' failed card'+(m.fails>1?'s':'')+'</span>':'')+(u.confirmed?'':'<span class="st warn">Email not confirmed</span>')+'</div></div>'
-        +'<dl><div><dt>Signed up</dt><dd>'+fd(u.created_at)+'</dd></div><div><dt>Last login</dt><dd>'+fd(u.last_sign_in_at)+'</dd></div><div><dt>Device</dt><dd>'+E(m.dev)+'</dd></div><div><dt>Card</dt><dd>'+E(m.card)+'</dd></div>'
-        +'<div><dt>'+(m.st==='trialing'?'Trial ends':'Trial')+'</dt><dd>'+(m.trial?fd(m.trial)+(m.st==='trialing'?' ('+left(m.trial)+')':''):'-')+'</dd></div><div><dt>Charges</dt><dd>'+m.charges+'</dd></div><div><dt>Billing address</dt><dd>'+addr(m.s&&m.s.address)+'</dd></div></dl>'
+        +'<div class="badges">'+(PAY?'<span class="st '+E(m.st)+'">'+(m.st==='none'?'No card yet':E(m.st.replace('_',' ')))+'</span>':'')+'<span class="st '+(setupDone(m)?'trialing':'warn')+'">'+({done:'Setup complete',started:'Stuck: app install',none:'Setup not started'})[m.ss]+'</span>'+(rv!=='new'?'<span class="st '+E(rv)+'">'+(rv==='kept'?'Kept':'Flagged')+'</span>':'')+(PAY&&m.fails?'<span class="st warn">'+m.fails+' failed card'+(m.fails>1?'s':'')+'</span>':'')+(u.confirmed?'':'<span class="st warn">Email not confirmed</span>')+'</div></div>'
+        +'<dl><div><dt>Signed up</dt><dd>'+fd(u.created_at)+'</dd></div><div><dt>Last login</dt><dd>'+fd(u.last_sign_in_at)+'</dd></div><div><dt>Device</dt><dd>'+E(m.dev)+'</dd></div>'+(PAY?'<div><dt>Card</dt><dd>'+E(m.card)+'</dd></div><div><dt>'+(m.st==='trialing'?'Trial ends':'Trial')+'</dt><dd>'+(m.trial?fd(m.trial)+(m.st==='trialing'?' ('+left(m.trial)+')':''):'-')+'</dd></div><div><dt>Charges</dt><dd>'+m.charges+'</dd></div><div><dt>Billing address</dt><dd>'+addr(m.s&&m.s.address)+'</dd></div>':'')
+        +'<div><dt>Screen-sharing app</dt><dd>'+(m.sp&&m.sp.completed_at?'✓ Says installed':'Not yet')+'</dd></div><div><dt>Setup finished</dt><dd>'+(m.sp&&m.sp.completed_at?fd(m.sp.completed_at):'-')+'</dd></div></dl>'
         +'<div class="acts2"><button class="btn secondary good2" data-a="keep">Keep</button><button class="btn secondary" data-a="flag">Flag</button>'
         +(m.s&&m.st==='trialing'?'<button class="btn secondary" data-a="skip">Skip to end of trial</button>':'')
         +(m.s&&(m.st==='trialing'||m.st==='active')?'<button class="btn secondary" data-a="fail">Make payment fail</button><button class="btn secondary" data-a="cancel">Cancel subscription</button>':'')

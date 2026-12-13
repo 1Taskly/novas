@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0b16">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96x96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Get ready for your date · NodeTray</title>
+<link rel="stylesheet" href="app.css">
+<style id="stickynav">.nav{position:sticky;top:0;z-index:60;background:var(--bg,#0d0b16);box-shadow:0 0 0 100vmax var(--bg,#0d0b16);clip-path:inset(0 -100vmax)}.navl{display:flex;align-items:center;gap:4px}.navback{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:-10px;border-radius:50%;color:var(--text,#f7f3ff);font-size:22px;line-height:1;text-decoration:none!important}.navback:hover{background:rgba(255,255,255,.08)}</style>
+<style>
+html{background:#0d0b16}body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),transparent),radial-gradient(700px 500px at 100% 100%,rgba(155,131,255,.14),transparent),var(--bg)}
+main{max-width:560px;margin:auto;padding:22px 18px calc(48px + env(safe-area-inset-bottom))}
+.steps{display:flex;gap:8px;margin:4px 0 22px}.steps i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.12)}.steps i.on{background:linear-gradient(90deg,var(--pink),#b58cff)}
+h1{font-size:30px;letter-spacing:-1.2px;margin:0 0 8px;line-height:1.1}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:26px}
+.k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 6px}
+.bad{color:var(--red);font-size:14px;margin:10px 0 0;line-height:1.5}
+.btns{display:grid;gap:10px;margin-top:18px}
+ol.how{margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
+ol.how li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);color:var(--text);line-height:1.55;font-size:15px}
+ol.how li:last-child{border:0}
+ol.how li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.done{text-align:center}.done .big{font-size:54px;color:var(--pink);line-height:1;margin-bottom:6px}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border-radius:16px;background:rgba(255,255,255,.05);cursor:pointer;line-height:1.5;font-size:14.5px}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#ff6eaa}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="nav"><span class="navl"><a class="navback" href="index.html" aria-label="Back">←</a><a class="brand" href="index.html" aria-label="NodeTray home">Node<span>Tray</span></a></span><button class="btn secondary small" id="out" type="button">Log out</button></header>
+<main>
+  <div class="steps" aria-hidden="true"><i class="on"></i><i id="s2"></i></div>
+  <div class="box" id="box"><div class="muted" style="text-align:center;padding:30px 0">Loading…</div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="nt.js"></script>
+<script>
+(async function(){
+  var $=function(i){return document.getElementById(i)}, box=$('box'), cfg=window.NT_CONFIG||{};
+  var q=new URLSearchParams(location.search), next=q.get('next')||'app.html';
+  if(!/^[a-z0-9_.-]+(\?[^#]*)?$/i.test(next)||next.indexOf('//')>-1) next='app.html';
+  $('out').onclick=function(){NT.signOut()};
+  if(!NT.configured()){box.innerHTML='<p class="muted">Add your Supabase details to config.js first.</p>';return}
+  var session=(await sb.auth.getSession()).data.session;
+  if(!session){location.replace('signup.html');return}
+  var user=session.user, E=NT.esc;
+  try{await NT.flushAvatar(user.id,user.email)}catch(_){}
+  var st=await NT.setupState(user.id), row=st.row||{};
+  var app=cfg.screenApp||{}, name=app.name||'the screen-sharing app', steps=app.steps||{};
+  var ua=navigator.userAgent||'', plat=/iPhone|iPad|iPod/.test(ua)?'ios':/Android/.test(ua)?'android':/Mac OS X/.test(ua)?'mac':/Windows/.test(ua)?'windows':'all';
+  var list=(steps[plat]&&steps[plat].length?steps[plat]:steps.all)||[];
+  function ev(n,d){NT.track(n,d||null,user)}
+  function sub(t){return String(t).replace(/\{name\}/g,name)}
+
+  function stepInstall(){
+    $('s2').className='';
+    var html='<p class="k">Step 1 of 2</p><h1>Install '+E(name)+'</h1><p class="muted">You use it on your date to share your screen, so you can watch and play together. It takes a couple of minutes.</p>';
+    if(app.downloadUrl)html+='<div class="btns"><a class="btn primary wide" id="dl" href="'+E(app.downloadUrl)+'" target="_blank" rel="noopener">Download '+E(name)+'</a></div>';
+    html+='<ol class="how">'+(list.length?list.map(function(t){return '<li><span>'+E(sub(t))+'</span></li>'}).join(''):'<li><span>Instructions are coming soon.</span></li>')+'</ol>';
+    html+='<label class="chk"><input type="checkbox" id="ok"><span>I have installed '+E(name)+' and it opens on my device.</span></label><div class="btns"><button class="btn primary wide" id="go" type="button" disabled>Continue</button></div><div id="msg"></div>';
+    box.innerHTML=html;
+    if($('dl'))$('dl').onclick=function(){ev('setup_download_clicked',{platform:plat})};
+    $('ok').onchange=function(){$('go').disabled=!$('ok').checked};
+    $('go').onclick=async function(){
+      this.disabled=true;
+      try{await NT.saveSetup(user,{camera_ok:false,mic_ok:false,screen_ok:true,screen_capable:true,last_step:'done',completed_at:new Date().toISOString()});ev('setup_completed',{platform:plat});stepDone()}
+      catch(e){$('msg').innerHTML='<p class="bad">'+E(e.message)+'</p>';this.disabled=false}
+    };
+    if(!row.last_step)NT.saveSetup(user,{last_step:'install'}).catch(function(){});
+    ev('setup_page_viewed',{platform:plat});
+  }
+  function stepDone(){
+    $('s2').className='on';
+    box.innerHTML='<div class="done"><div class="big">♥</div><h1>You are all set</h1><p class="muted">'+E(name)+' is ready. Open it when your date starts and share your screen.</p></div><div class="btns"><a class="btn primary wide" href="'+E(next)+'">Continue</a><button class="btn secondary wide" id="again" type="button">Show the steps again</button></div>';
+    $('again').onclick=stepInstall;
+  }
+  if(row.completed_at)stepDone();else stepInstall();
+})();
+</script>
+</body>
+</html>
