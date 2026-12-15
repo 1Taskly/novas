@@ -107,3 +107,4 @@ body.date{background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.1
 .pp-title{display:block;font-size:15px;font-weight:600;color:var(--text);cursor:pointer}
 .pp-sub{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:2px}
 .photopick input{display:none}
+@media(min-width:1000px){.wrap{max-width:1040px}.roomwrap{max-width:1000px}}

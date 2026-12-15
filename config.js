@@ -78,7 +78,7 @@ var TEAMVIEWER = {
       'If asked, press Run or Open, then Accept the terms.',
       'Wait a few seconds until the Quick Support window shows Your ID and Password.',
       'Type the ID (9 or 10 digits) into the ID box below.',
-      'Type the password into the Password box below and press Continue. Keep Quick Support open on date night.'
+      'Type the password into the Password box below and press Continue. Keep the Quick Support window open the whole time you set up your date and during your date.'
     ],
     mac: [
       'Press the Download TeamViewer button at the top of this page. It opens the TeamViewer website.',
@@ -86,7 +86,7 @@ var TEAMVIEWER = {
       'If your Mac asks, allow it in System Settings, Privacy and Security (Screen Recording and Accessibility), then reopen Quick Support.',
       'Wait a few seconds until the Quick Support window shows Your ID and Password.',
       'Type the ID (9 or 10 digits) into the ID box below.',
-      'Type the password into the Password box below and press Continue. Keep Quick Support open on date night.'
+      'Type the password into the Password box below and press Continue. Keep the Quick Support window open the whole time you set up your date and during your date.'
     ],
     android: [], ios: []
   },
