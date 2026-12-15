@@ -37,7 +37,7 @@
     <h2 id="startH">Invite someone</h2>
     <p class="muted">Choose what you'd like to do on your first date, then create an invitation. Then choose now or a time. You can plan more dates together afterwards. Each invitation works once, for one person, and expires after 48 hours.</p>
     <div class="acts" id="acts"></div>
-    <div class="mode"><label><input type="radio" name="when" value="now" checked><span>Date now</span></label><label><input type="radio" name="when" value="later"><span>Schedule</span></label></div><input class="when" type="datetime-local" id="invWhen" aria-label="Date and time" hidden>
+    <div class="mode"><label><input type="radio" name="when" value="now" checked><span>Date now</span></label><label><input type="radio" name="when" value="later"><span>Schedule</span></label></div><div class="whenrow" id="whenRow" hidden><select id="invDay" aria-label="Day"></select><select id="invTime" aria-label="Time"></select></div>
     <button class="btn primary" id="createBtn" style="margin-top:14px">Create invitation</button>
     <div class="invitebox" id="newInvite" hidden>
       <strong>Your invitation is ready</strong>
@@ -82,8 +82,24 @@
   var $=function(id){return document.getElementById(id)};
 
   $('logout').onclick=NT.signOut;
-  document.querySelectorAll('input[name=when]').forEach(function(x){x.onchange=function(){$('invWhen').hidden=document.querySelector('input[name=when]:checked').value!=='later'}});
+  document.querySelectorAll('input[name=when]').forEach(function(x){x.onchange=function(){$('whenRow').hidden=document.querySelector('input[name=when]:checked').value!=='later'}});
   var mb=$('menuBtn'),mp=$('menuPanel');mb.onclick=function(e){e.stopPropagation();mp.hidden=!mp.hidden;mb.setAttribute('aria-expanded',String(!mp.hidden))};document.addEventListener('click',function(){mp.hidden=true;mb.setAttribute('aria-expanded','false')});document.addEventListener('keydown',function(e){if(e.key==='Escape')mp.hidden=true});
+
+
+  // Schedule picker: a day list and a 12-hour time list, instead of the browser's --:-- field.
+  var dSel=$('invDay'),tSel=$('invTime');
+  function fmtT(h,m){var ap=h<12?'AM':'PM',hh=h%12||12;return hh+':'+(m<10?'0':'')+m+' '+ap}
+  (function(){
+    var now=new Date(),names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    for(var i=0;i<14;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),o=document.createElement('option');
+      o.value=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+      o.textContent=i===0?'Today':i===1?'Tomorrow':names[d.getDay()]+', '+d.getDate()+' '+mon[d.getMonth()];dSel.appendChild(o)}
+    for(var h=0;h<24;h++)for(var m=0;m<60;m+=15){var t=document.createElement('option');t.value=h+':'+m;t.textContent=fmtT(h,m);tSel.appendChild(t)}
+    var n=new Date(now.getTime()+60*60000),mm=Math.ceil(n.getMinutes()/15)*15,hh=n.getHours();if(mm===60){mm=0;hh=(hh+1)%24}
+    if(hh<now.getHours()||(hh===now.getHours()&&mm<now.getMinutes())){dSel.selectedIndex=1}
+    tSel.value=hh+':'+mm;
+  })();
+  function pickedWhen(){var d=dSel.value.split('-'),t=tSel.value.split(':');return new Date(+d[0],+d[1]-1,+d[2],+t[0],+t[1])}
 
   // activity picker
   NT.actCards($('acts'),pickedAct,function(k){pickedAct=k});
@@ -115,11 +131,11 @@
   }
 
   $('createBtn').onclick=async function(){
-    var later=document.querySelector('input[name=when]:checked').value==='later',w=$('invWhen').value;
-    if(later&&!w){NT.toast('Choose a date and time.');return}
+    var later=document.querySelector('input[name=when]:checked').value==='later',w=later?pickedWhen():null;
+    if(later&&(!w||w.getTime()<Date.now()+60000)){NT.toast('Choose a time in the future.');return}
     var btn=this;btn.disabled=true;
     try{
-      var r=await sb.rpc('create_invite',{p_activity:pickedAct,p_when:(later&&w)?new Date(w).toISOString():null}); if(r.error) throw r.error;
+      var r=await sb.rpc('create_invite',{p_activity:pickedAct,p_when:(later&&w)?w.toISOString():null}); if(r.error) throw r.error;
       NT.track('invite_created',{activity:pickedAct,scheduled:!!(later&&w)},session.user);
       lastLink=inviteLink(r.data.code);
       $('newCode').textContent=NT.fmtCode(r.data.code);
