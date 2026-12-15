@@ -17,30 +17,25 @@ html{background:#0d0b16}body{min-height:100vh;margin:0;background:radial-gradien
 .top{padding:calc(18px + env(safe-area-inset-top)) 22px 0;text-align:center}
 .pw{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:20px 18px calc(36px + env(safe-area-inset-bottom))}
 .card{width:min(100%,520px);text-align:center}
-@media(min-width:900px){.card{width:min(100%,760px)}h1{font-size:44px;letter-spacing:-1.6px}.sub{max-width:560px;font-size:17px}.dl{max-width:640px}.list{max-width:520px}.keep,.ad{max-width:560px;font-size:14.5px}.dlt b{font-size:34px}}
+@media(min-width:900px){.card{width:min(100%,640px)}.dl,.keep,.ad{max-width:560px}.cn{font-size:15.5px}.pc{font-size:17px}}
 
-.dl{margin:0 auto 24px;max-width:440px;text-align:left}
-.dlt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-weight:600;color:#e9e1f5}
-.dlt b{font-size:28px;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:#fff}
-.bar{height:16px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
-.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ff6eaa,#9b83ff);transition:width 1s linear;position:relative;overflow:hidden}
-.bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:sh 1.6s linear infinite}
+.dl{margin:0 auto;max-width:440px;text-align:left}
+.pc{display:block;text-align:right;margin:0 0 10px;font-size:15px;font-weight:600;letter-spacing:-.2px;font-variant-numeric:tabular-nums;color:#e9e1f5}
+.bar{position:relative;height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.08);direction:ltr}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#ff6eaa,#9b83ff);transition:width 1s linear;overflow:hidden}
+.bar i:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-100%);animation:sh 1.8s linear infinite}
 @keyframes sh{to{transform:translateX(100%)}}
-h1{font-size:32px;letter-spacing:-1.2px;line-height:1.1;margin:0 0 10px}
-.sub{color:#b9afcb;margin:0 auto;max-width:420px;line-height:1.55}
-.now{margin:22px 0 4px;font-weight:600;min-height:24px;color:#ffd0e4}
-.list{list-style:none;margin:18px auto 0;padding:0;max-width:380px;text-align:left}
-.list li{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid rgba(255,255,255,.1);border-radius:14px;margin-bottom:8px;background:rgba(255,255,255,.04);color:#9d93b3;font-size:14.5px;transition:all .3s}
-.list li i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:grid;place-items:center;font-style:normal;font-size:12px}
-.list li.on{color:#fff;border-color:rgba(255,110,170,.5)}.list li.on i{border-color:#ff6eaa;border-top-color:transparent;animation:sp .8s linear infinite}
-.list li.ok{color:#fff}.list li.ok i{background:#58d6a2;border-color:#58d6a2;color:#0d0b16;animation:none}
-@keyframes sp{to{transform:rotate(360deg)}}
-#will{min-height:2.2em;transition:opacity .35s}#will.fade{opacity:0}.kick{margin:0 0 8px;color:#b9a6ff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.keep{margin:22px auto 0;max-width:420px;padding:12px 14px;border-radius:14px;background:rgba(255,210,120,.08);border:1px solid rgba(255,210,120,.25);color:#ffe3a6;font-size:13.5px;line-height:1.5}
-.keep.ok{background:rgba(88,214,162,.08);border-color:rgba(88,214,162,.3);color:#b9f1d9}
-.ad{margin:22px auto 0;max-width:420px;min-height:90px;border:1px dashed rgba(255,255,255,.18);border-radius:14px;display:grid;place-items:center;color:#7d7391;font-size:12px}
+.cn{display:flex;align-items:baseline;gap:10px;margin-top:16px;min-height:24px;font-size:14.5px;line-height:1.4;text-align:left}
+.cl{flex:none;font-weight:600;letter-spacing:.01em;color:#ff9bc4}
+.cl b{display:inline-block;font-weight:600;opacity:.25;animation:dt 1.2s infinite}.cl b:nth-child(2){animation-delay:.2s}.cl b:nth-child(3){animation-delay:.4s}
+@keyframes dt{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.ca{min-width:0;font-weight:500;color:#d9d0e8;transition:opacity .3s}.ca.fade{opacity:0}
+.keep{margin:28px auto 0;max-width:440px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#d9d0e8;font-size:13.5px;line-height:1.5;text-align:center}
+.keep b{color:#fff;font-weight:600}
+.ad{margin:22px auto 0;max-width:440px;min-height:90px;border:1px dashed rgba(255,255,255,.18);border-radius:14px;display:grid;place-items:center;color:#7d7391;font-size:12px}
 .done{display:none}.fin .wait{display:none}.fin .done{display:block}
 .big{font-size:56px;color:#ff6eaa;line-height:1;margin-bottom:8px}
+h1{font-size:32px;letter-spacing:-1.2px;line-height:1.1;margin:0 0 10px}.sub{color:#b9afcb;margin:0 auto;max-width:420px;line-height:1.55}
 .btn{display:inline-block;margin-top:22px;padding:15px 30px;border-radius:999px;background:linear-gradient(110deg,#ff6eaa,#9b83ff);color:#fff;font-weight:700;font-size:16px;border:0;cursor:pointer;text-decoration:none}
 [hidden]{display:none!important}
 </style>
@@ -49,13 +44,9 @@ h1{font-size:32px;letter-spacing:-1.2px;line-height:1.1;margin:0 0 10px}
 <div class="top"><a class="brand" href="app" onclick="return false" aria-label="NodeTray">Node<span>Tray</span></a></div>
 <main class="pw"><div class="card" id="card">
   <div class="wait">
-    <div class="dl"><div class="dlt"><span id="dlname">Connecting your date</span><b id="pct">0%</b></div><div class="bar"><i id="fg"></i></div></div>
-    <p class="kick">Setting up your date</p>
-    <h1 id="will">Connecting movies and shows to your room</h1>
-    <p class="sub" id="who">Please wait while we connect everything you need for your private room. This usually takes 30 to 40 minutes.</p>
-    <div class="now" id="now">Starting…</div>
-    <ul class="list" id="list"></ul>
-    <div class="keep" id="keep"><b>Please keep this tab open and your screen on.</b> If you close it or leave, the setup starts again from the beginning.</div>
+    <div class="dl"><span class="pc" id="pct">0%</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb"><i id="fg"></i></div>
+      <div class="cn"><span class="cl">Connecting<b>.</b><b>.</b><b>.</b></span><span class="ca" id="act">Starting</span></div></div>
+    <div class="keep" id="keep"><b>Keep your TeamViewer tab open.</b></div>
     <div class="ad" id="adSlot" hidden>Advert space</div>
   </div>
   <div class="done">
@@ -78,40 +69,58 @@ h1{font-size:32px;letter-spacing:-1.2px;line-height:1.1;margin:0 0 10px}
   if(NT.configured()){try{session=(await sb.auth.getSession()).data.session}catch(_){}}
   if(NT.configured()&&!session){location.replace('signup');return}
   var user=session&&session.user;
-  try{var gr=user&&await NT.guestRoom(user.id);if(gr){$('who').textContent='Please wait while we connect everything you need for your private room with '+gr.host_name+'. This usually takes 30 to 40 minutes.';$('doneTxt').textContent=gr.host_name+' has been told you are ready. Keep TeamViewer open, then start your date.'}}catch(_){}
+  try{var gr=user&&await NT.guestRoom(user.id);if(gr){$('doneTxt').textContent=gr.host_name+' has been told you are ready. Keep TeamViewer open, then start your date.'}}catch(_){}
   var ad=cfg.prepAd;if(ad&&ad.html){var as=$('adSlot');as.innerHTML=ad.html;as.hidden=false}
 
   var a=cfg.screenApp||{}, mn=Math.max(1,a.prepMinMinutes||30), mx=Math.max(mn,a.prepMaxMinutes||40);
   var total=Math.round((mn+Math.random()*(mx-mn))*60);   // seconds, 30 to 40 minutes
-  var phases=[
-    {t:'Connecting movies and streaming apps',at:0},
-    {t:'Connecting date games',at:.25},
-    {t:'Gathering questions and conversation starters',at:.5},
-    {t:'Setting up your private room',at:.75}
-  ];
-  var list=$('list');phases.forEach(function(p,i){var li=document.createElement('li');li.id='ph'+i;li.innerHTML='<i></i><span>'+E(p.t)+'</span>';list.appendChild(li)});
 
-  // What the date can do. The line changes as progress moves, so the wait never feels like a countdown.
-  var wills=[
-    'Connecting movies and shows to your room',
-    'Connecting Netflix and other streaming apps',
-    'Connecting date games',
-    'Connecting screen sharing with your date',
-    'Connecting questions to get to know each other',
-    'Connecting your private room, just for two',
-    'Connecting date themes: movie, games or chat',
-    'Connecting your start button, so you begin together',
-    'Connecting your next-date planner',
-    'Connecting your invitation link',
-    'Final check: connecting everything together'
-  ],wi=0;
-  function showWill(i){var w=$('will');if(i===wi)return;wi=i;w.className='fade';setTimeout(function(){w.textContent=wills[i];w.className=''},350)}
+  // "Connecting" stays fixed under the bar; only the activity after it changes as progress moves.
+  var acts=[
+    'your private room',
+    'your secure date link',
+    'video between you and your date',
+    'microphone and speakers',
+    'camera preview',
+    'screen sharing through TeamViewer',
+    'TeamViewer remote session',
+    'the movie library',
+    'movie search',
+    'Netflix and other streaming apps',
+    'shared watching, so you both see the same screen',
+    'sync between your two screens',
+    'date games',
+    'tic-tac-toe',
+    'would you rather questions',
+    'get-to-know-you questions',
+    'conversation starters',
+    'icebreaker prompts',
+    'date themes: movie night, games or chat',
+    'live reactions',
+    'the shared countdown to your date',
+    'your start button, so you begin together',
+    'your date\u2019s profile and photo',
+    'your guest invitation',
+    'private room permissions',
+    'encrypted connection',
+    'audio and video quality',
+    'connection speed check',
+    'notifications for your date',
+    'the date timer',
+    'your next-date planner',
+    'saved favourites and picks',
+    'room settings',
+    'safety and privacy tools',
+    'final checks',
+    'everything together'
+  ],ai=-1;
+  function showAct(i){if(i===ai)return;var el=$('act');if(ai<0){el.textContent=acts[i];ai=i;return}ai=i;el.className='ca fade';setTimeout(function(){el.textContent=acts[i];el.className='ca'},300)}
+  showAct(0);
 
   // Keep the screen awake while this page is open.
   var lock=null,wl=!!(navigator.wakeLock&&navigator.wakeLock.request);
   async function getLock(){try{if(wl&&document.visibilityState==='visible'&&!document.body.classList.contains('fin'))lock=await navigator.wakeLock.request('screen')}catch(_){}}
   getLock();document.addEventListener('visibilitychange',getLock);
-  if(!wl)$('keep').innerHTML+=' Your device may not keep the screen on by itself, so touch the screen now and then or change your sleep settings.';
 
   // Warn before leaving. Nothing is saved: coming back starts again from 0.
   var finished=false;
@@ -119,21 +128,17 @@ h1{font-size:32px;letter-spacing:-1.2px;line-height:1.1;margin:0 0 10px}
   try{NT.track('prepare_started',{wake_lock:wl,planned_minutes:Math.round(total/60)},user)}catch(_){}
 
   var start=Date.now(),pct=0,fg=$('fg');
-  function set(v){pct=v;$('pct').textContent=Math.floor(v)+'%';fg.style.width=v+'%'}
+  function set(v){pct=v;$('pct').textContent=Math.floor(v)+'%';fg.style.width=v+'%';$('pb').setAttribute('aria-valuenow',Math.floor(v))}
   var tick=setInterval(function(){
     var f=Math.min(1,(Date.now()-start)/(total*1000));
     var eased=f<.5?f*1.15:.575+(f-.5)*.85;           // a little uneven, like real setup work
     set(Math.min(99,eased*99));
-    var ix=0;phases.forEach(function(p,i){if(f>=p.at)ix=i});
-    phases.forEach(function(p,i){var li=$('ph'+i);li.className=i<ix?'ok':i===ix?'on':'';li.firstChild.textContent=i<ix?'✓':''});
-    $('now').textContent=phases[ix].t+'…';
-    showWill(Math.min(wills.length-1,Math.floor(f*wills.length)));
+    showAct(Math.min(acts.length-1,Math.floor(f*acts.length)));
     if(f>=1){clearInterval(tick);finish()}
   },1000);
 
   function finish(){
     finished=true;set(100);
-    phases.forEach(function(p,i){var li=$('ph'+i);li.className='ok';li.firstChild.textContent='✓'});
     document.body.classList.add('fin');$('card').classList.add('fin');
     try{if(lock)lock.release()}catch(_){}
     document.title='✔ Your date is ready · NodeTray';
