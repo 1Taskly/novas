@@ -1,3 +1,5 @@
+// Clean address bar: show /signup instead of /signup.html, and / instead of /index.html.
+(function () { var p = location.pathname; if (/\.html$/.test(p) && p.indexOf('/join/') < 0) { try { var c = p.replace(/index\.html$/, '').replace(/\.html$/, ''); history.replaceState(null, '', (c || '/') + location.search + location.hash); } catch (e) {} } })();
 (function () {
   var cfg = window.NT_CONFIG || {};
   window.sb = window.supabase.createClient(cfg.url, cfg.anonKey);
@@ -98,7 +100,7 @@
 
   async function requireSession() {
     var r = await sb.auth.getSession();
-    if (!r.data.session) { location.replace('index.html'); return null; }
+    if (!r.data.session) { location.replace('/'); return null; }
     return r.data.session;
   }
 
@@ -145,27 +147,27 @@
     if (cfg.paymentRequired !== false) {
       if (testMode()) {
         var ts = await testSub(session.user.id);
-        if (!(ts && (ts.status === 'trialing' || ts.status === 'active'))) { location.replace('checkout.html?next=' + encodeURIComponent(here())); return false; }
+        if (!(ts && (ts.status === 'trialing' || ts.status === 'active'))) { location.replace('checkout?next=' + encodeURIComponent(here())); return false; }
       } else {
         var r = await sb.from('billing').select('subscription_status').eq('user_id', session.user.id).maybeSingle();
         var s = r.data && r.data.subscription_status;
-        if (!(s === 'trialing' || s === 'active')) { location.replace('checkout.html?next=' + encodeURIComponent(here())); return false; }
+        if (!(s === 'trialing' || s === 'active')) { location.replace('checkout?next=' + encodeURIComponent(here())); return false; }
       }
     }
     if (cfg.setupRequired !== false) {
       var st = await setupState(session.user.id);
-      if (st.error) return true;   // table missing: do not lock everyone out. admin.html explains what to run.
-      if (!(st.row && st.row.completed_at)) { location.replace('setup.html?next=' + encodeURIComponent(here())); return false; }
+      if (st.error) return true;   // table missing: do not lock everyone out. admin explains what to run.
+      if (!(st.row && st.row.completed_at)) { location.replace('setup?next=' + encodeURIComponent(here())); return false; }
       // Invited people must also have shared their TeamViewer ID before they can go on.
       var gr = await guestRoom(session.user.id);
-      if (gr && !(await myRemote(session.user.id))) { location.replace('setup.html?next=' + encodeURIComponent(here())); return false; }
+      if (gr && !(await myRemote(session.user.id))) { location.replace('setup?next=' + encodeURIComponent(here())); return false; }
     }
     return true;
   }
   // Retired: dates are no longer charged individually (membership is a monthly subscription).
   async function billDate() { return null; }
 
-  async function signOut() { await sb.auth.signOut(); location.replace('index.html'); }
+  async function signOut() { await sb.auth.signOut(); location.replace('/'); }
 
   function codeFromInput(v) {
     v = String(v || '').trim();
@@ -202,11 +204,11 @@
     var url = await uploadAvatar(new File([blob], 'a.jpg', { type: 'image/jpeg' }), uid);
     localStorage.removeItem('nt_pending_avatar'); return url;
   }
-  async function afterJoin(roomId){var d=await sb.from('dates').select('id,scheduled_for').eq('room_id',roomId).order('created_at',{ascending:false}).limit(1).maybeSingle();return d.data&&!d.data.scheduled_for?'date.html?id='+d.data.id:'room.html?id='+encodeURIComponent(roomId);}
+  async function afterJoin(roomId){var d=await sb.from('dates').select('id,scheduled_for').eq('room_id',roomId).order('created_at',{ascending:false}).limit(1).maybeSingle();return d.data&&!d.data.scheduled_for?'date?id='+d.data.id:'room?id='+encodeURIComponent(roomId);}
 
   // ===== ACTIVITY RECORD + TEST MODE (config.js: testMode:true) =====
   // Everything a person does (sign-up, login, payment page, card tries, declines, trial, charges) is written to Supabase
-  // (table activity_log), so admin.html shows it from any device. Run sql/upgrade-5-test-console.sql once.
+  // (table activity_log), so admin shows it from any device. Run sql/upgrade-5-test-console.sql once.
   // Only card brand + last 4 digits are ever recorded. The full card number is never stored or sent anywhere.
   function testMode() { return !!cfg.testMode; }
   function device() {

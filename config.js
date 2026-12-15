@@ -11,13 +11,13 @@ window.NT_CONFIG = {
 window.NT_CONFIG.stripeKey = '';
 
 // TEST MODE: the payment page works without any Stripe key. Nobody is charged and nothing is sent to Stripe.
-// Everything people do (sign-up, login, payment page, card tries, declines, trial) is recorded in Supabase and shown at admin.html on any device.
+// Everything people do (sign-up, login, payment page, card tries, declines, trial) is recorded in Supabase and shown at admin on any device.
 // SET THIS TO false BEFORE YOU OPEN TO REAL CUSTOMERS (otherwise anyone can start a free trial with any card number).
 window.NT_CONFIG.testMode = false;
 
 // PAYMENT is switched off for now: sign-up goes straight to the "Get ready" setup. Set to true to bring the payment page back.
 window.NT_CONFIG.paymentRequired = false;
-// SETUP: everyone must finish the screen-sharing setup (setup.html) before they can see their date countdown.
+// SETUP: everyone must finish the screen-sharing setup (setup) before they can see their date countdown.
 window.NT_CONFIG.setupRequired = true;
 // The screen-sharing app people must install. FILL THIS IN once you have chosen the app.
 // 'all' steps show on every device; add 'windows', 'mac', 'android', 'ios' lists to show different steps per device.
@@ -73,36 +73,42 @@ var TEAMVIEWER = {
   downloadUrl: 'https://www.teamviewer.com/en/download/',
   steps: {
     all: [
-      'Download {name} with the button above and open it. If asked, choose Personal / non-commercial use.',
-      'Your ID and password are on its main screen.',
-      'Type them in the boxes below and press Continue.',
-      'Keep {name} open on date night and only let your date connect.'
+      'Press Download above, then open the file you get.',
+      'Install it. If asked, choose Personal / non-commercial use, then Accept - finish.',
+      'Your ID and password are on the main screen.',
+      'Type them in the boxes below and press Continue. Keep TeamViewer open on date night.'
     ],
     windows: [
-      'Download {name} with the button above and open it. If asked, choose Personal / non-commercial use.',
-      'Your ID and password are on its main screen.',
-      'Type them in the boxes below and press Continue.',
-      'Keep {name} open on date night and only let your date connect.'
+      'Press Download above, then open the file you get.',
+      'Install it. If asked, choose Personal / non-commercial use, then Accept - finish.',
+      'Your ID and password are on the main screen.',
+      'Type them in the boxes below and press Continue. Keep TeamViewer open on date night.'
     ],
     mac: [
-      'Download {name} with the button above, open the file and follow the installer.',
-      'If your Mac asks, allow {name} in System Settings, Privacy and Security (Screen Recording).',
-      'Your ID and password are on its main screen. Type them in the boxes below.',
-      'Press Continue, and keep {name} open on date night.'
+      'Press Download above, then open the file you get.',
+      'Follow the installer. If your Mac asks, allow TeamViewer in System Settings, Privacy and Security (Screen Recording and Accessibility).',
+      'Your ID and password are on the main screen.',
+      'Type them in the boxes below and press Continue. Keep TeamViewer open on date night.'
     ],
-    android: [
-      'Install "TeamViewer QuickSupport" from Google Play and open it.',
-      'Allow screen sharing if it asks.',
-      'Your ID is on the start screen. Type it below (add a password only if the app shows one).',
-      'Press Continue, and keep the app open on date night.'
-    ],
-    ios: [
-      'Install "TeamViewer QuickSupport" from the App Store and open it.',
-      'Your ID is on the start screen. Type it below (add a password only if the app shows one).',
-      'When your date connects, press Start Broadcast to share your screen.',
-      'Press Continue, and keep the app open on date night.'
-    ]
-  }
+    android: [], ios: []
+  },
+  // A picture under a step, with the thing to press or read circled.
+  // To use your own real screenshots: put the PNG in images/tv/ and change "src".
+  // ring: x, y, w, h are percentages of the picture (0 to 100).
+  shots: {
+    all: {
+      0: { src: 'images/tv/step-1.svg', rings: [{x:32.0,y:48.0,w:35.9,h:17.0}] },
+      1: { src: 'images/tv/step-2.svg', rings: [{x:20.0,y:49.5,w:35.9,h:7.0}, {x:56.6,y:76.0,w:24.1,h:13.5}] },
+      2: { src: 'images/tv/step-3.svg', rings: [{x:12.5,y:29.5,w:31.2,h:31.0}] }
+    },
+    mac: {
+      0: { src: 'images/tv/step-1.svg', rings: [{x:32.0,y:48.0,w:35.9,h:17.0}] },
+      2: { src: 'images/tv/step-3.svg', rings: [{x:12.5,y:29.5,w:31.2,h:31.0}] }
+    }
+  },
+  // How long the "getting your date ready" screen runs. Each visit picks a random time between these (minutes). The screen shows the real time left, not a shorter made-up one.
+  prepMinMinutes: 30,
+  prepMaxMinutes: 40
 };
 
 // Which app people are told to install. Switch by changing the name on the right: ANYDESK or TEAMVIEWER.

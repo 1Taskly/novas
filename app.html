@@ -18,7 +18,7 @@
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a>
+  <a class="brand" href="app" aria-label="NodeTray home">Node<span>Tray</span></a>
   <div class="menu"><button class="avbtn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu"><span id="avSlot"></span></button><div class="menupanel" id="menuPanel" hidden><div class="mname" id="whoName"></div><label for="photoFile" class="mitem">Change photo</label><button class="mitem" id="logout">Log out</button></div></div>
 </header>
 <main class="wrap">
@@ -162,7 +162,7 @@
       g.innerHTML='<div class="t">'+NT.esc(partner.full_name||'Your date')+'</div><div class="s">'+'♥ Together since '+NT.esc(new Date(r.created_at).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'}))+'</div>';
       it.appendChild(g);
       if(ended){var p=document.createElement('span');p.className='pill';p.textContent='Ended';it.appendChild(p)}
-      else{var l=document.createElement('a');l.className='btn primary small';l.href='room.html?id='+encodeURIComponent(r.id);l.textContent='Open our space';it.appendChild(l)}
+      else{var l=document.createElement('a');l.className='btn primary small';l.href='room?id='+encodeURIComponent(r.id);l.textContent='Open our space';it.appendChild(l)}
       rEl.appendChild(it);
     });
 
@@ -195,7 +195,7 @@
     (r.data||[]).forEach(function(n){
       var d=document.createElement('div');d.className='banner';
       d.innerHTML='<span><strong>'+NT.esc(n.from_name||'Your date')+'</strong> is ready. Their TeamViewer ID and password are waiting in your space.</span>';
-      var a=document.createElement('a');a.className='btn primary small';a.href='room.html?id='+encodeURIComponent(n.room_id);a.textContent='Open our space';
+      var a=document.createElement('a');a.className='btn primary small';a.href='room?id='+encodeURIComponent(n.room_id);a.textContent='Open our space';
       a.onclick=function(){sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',n.id)};
       var x=document.createElement('button');x.className='btn secondary small';x.textContent='Dismiss';
       x.onclick=async function(){await sb.from('notifications').update({read_at:new Date().toISOString()}).eq('id',n.id);loadNotes()};
@@ -206,7 +206,7 @@
   sb.channel('notes-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me},function(p){NT.toast((p.new.from_name||'Your date')+' is ready. Their TeamViewer details are in your space.');loadNotes()}).subscribe();
 
   // live: tell the host when someone joins
-  sb.channel('dash-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'rooms',filter:'host_id=eq.'+me},async function(p){var u=await NT.afterJoin(p.new.id);if(u.indexOf('date.html')>-1){location.href=u;return}NT.toast('Your date said yes. See you then ♥');await loadLists()}).subscribe();
+  sb.channel('dash-'+me).on('postgres_changes',{event:'INSERT',schema:'public',table:'rooms',filter:'host_id=eq.'+me},async function(p){var u=await NT.afterJoin(p.new.id);if(u.indexOf('date')>-1){location.href=u;return}NT.toast('Your date said yes. See you then ♥');await loadLists()}).subscribe();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)loadLists()});
 })();
 </script>

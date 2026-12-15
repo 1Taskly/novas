@@ -32,11 +32,39 @@ html{background:#0d0b16}body{min-height:100vh;background:radial-gradient(900px 5
 .back2{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-bottom:16px}.back2:hover{color:var(--text);text-decoration:none}
 </style>
 <style id="stickynav">.nav{position:sticky;top:0;z-index:60;background:var(--bg,#0d0b16);box-shadow:0 0 0 100vmax var(--bg,#0d0b16);clip-path:inset(0 -100vmax)}.navl{display:flex;align-items:center;gap:4px}.navback{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:-10px;border-radius:50%;color:var(--text,#f7f3ff);font-size:22px;line-height:1;text-decoration:none!important}.navback:hover{background:rgba(255,255,255,.08)}</style>
+<style id="fullscreen">
+html,body{background:#0d0b16}body{min-height:100vh;background:#0d0b16}
+.bar{position:fixed;top:0;left:0;right:0;z-index:50;background:#5b3fd0;color:#fff}
+.bar-in{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+.back{display:grid;place-items:center;width:32px;height:32px;margin-left:-6px;color:#fff;opacity:.92;text-decoration:none}.back svg{width:22px;height:22px}
+.badge{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}.badge svg{width:26px;height:26px;display:block}
+.bar .brand{font-family:"Space Grotesk",Inter,sans-serif;font-size:25px;font-weight:700;letter-spacing:-1.5px;line-height:1;color:#fff;text-decoration:none}
+.bar .brand span{background:linear-gradient(110deg,#ffb0d1,#e3d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar .lg{margin-left:auto;color:#fff;font-size:15px;text-decoration:underline dotted;text-underline-offset:4px}
+.co{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.band{background:#5b3fd0;color:#fff}.band .inner{max-width:480px;margin-left:auto;padding:calc(120px + env(safe-area-inset-top)) 40px 40px 24px}
+.band h2{margin:0;font-size:46px;line-height:1.08;letter-spacing:-1.4px}.band .bp{margin:14px 0 0;font-size:18px;color:rgba(255,255,255,.85);line-height:1.5}
+.bl{list-style:none;margin:34px 0 0;padding:0}.bl li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.22);font-size:16px}
+.bl li span{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pane{background:#0d0b16;display:block}.pane .inner{max-width:480px;margin-right:auto;padding:calc(104px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom)) 40px}
+.pane h1{font-size:30px;letter-spacing:-1.1px;margin:0 0 8px;line-height:1.1}
+.su,.box{all:unset}
+@media(max-width:820px){
+ .co{grid-template-columns:1fr}.band .inner{max-width:none;margin:0;padding:calc(84px + env(safe-area-inset-top)) 22px 22px}
+ .band h2{font-size:30px}.band .bp{font-size:15px;margin-top:8px}.bl{display:none}
+ .pane .inner{max-width:none;margin:0;padding:26px 22px calc(40px + env(safe-area-inset-bottom))}
+}
+</style>
 </head>
 <body>
-<header class="nav sn"><span class="navl"><a class="navback" href="index.html" aria-label="Back">←</a><a class="brand" href="index.html" aria-label="NodeTray home">Node<span>Tray</span></a></span><a class="btn secondary small" href="index.html#login">Log in</a></header>
-<main class="su">
-  <div class="box">
+<header class="bar"><div class="bar-in"><a class="back" href="/" aria-label="Back to NodeTray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><span class="badge" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="bm" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff6eaa"/><stop offset="1" stop-color="#9b83ff"/></linearGradient></defs><path d="M16 19V33A16 16 0 0 0 48 33V19" fill="none" stroke="url(#bm)" stroke-width="7" stroke-linecap="round"/><circle cx="16" cy="19" r="7" fill="url(#bm)"/><circle cx="48" cy="19" r="7" fill="url(#bm)"/><circle cx="32" cy="36" r="6" fill="#ff6eaa"/></svg></span><a class="brand" href="/" aria-label="NodeTray home">Node<span>Tray</span></a><a class="lg" href="/#login">Log in</a></div></header>
+<div class="co">
+  <aside class="band" aria-label="About NodeTray"><div class="inner">
+    <h2>Plan your first date.</h2>
+    <p class="bp">Private virtual dates for two. Watch, play and talk together.</p>
+    <ul class="bl"><li><span>1</span>Create your account in a minute</li><li><span>2</span>Invite someone with one link</li><li><span>3</span>Share your screen and enjoy the date</li></ul>
+  </div></aside>
+  <main class="pane"><div class="inner">
     <h1>Create your account</h1>
     <p class="muted">It takes a minute. Next you check your camera and screen sharing, so your date runs smoothly.</p>
     <div class="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Next: a one-minute check of your camera, microphone and screen sharing.</span></div>
@@ -45,23 +73,23 @@ html{background:#0d0b16}body{min-height:100vh;background:radial-gradient(900px 5
       <label class="field"><span>Email address</span><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
       <label class="field"><span>Create a password</span><input id="pw" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
       <div class="photopick"><label class="pp-circle" for="photo" id="pprev" aria-label="Choose profile picture"><span>+</span></label><div class="pp-text"><label for="photo" class="pp-title">Add your profile picture</label><span class="pp-sub">Take a photo or choose one from your device</span></div><input id="photo" name="photo" type="file" accept="image/*"></div>
-      <p class="fine">By creating an account you confirm you are 18 or over and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+      <p class="fine">By creating an account you confirm you are 18 or over and agree to the <a href="terms" target="_blank" rel="noopener">Terms</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
       <button class="btn primary wide" id="go" type="submit">Create account</button>
       <div id="note" role="status"></div>
     </form>
-    <p class="have">Already have an account? <a href="index.html#login">Log in</a></p>
-  </div>
-</main>
+    <p class="have">Already have an account? <a href="/#login">Log in</a></p>
+  </div></main>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="nt.js"></script>
 <script>
 (async function(){
   var $=function(i){return document.getElementById(i)};
-  var q=new URLSearchParams(location.search), next=q.get('next')||'app.html';
-  if(!/^[a-z0-9_.-]+(\?[^#]*)?$/i.test(next)||next.indexOf('//')>-1) next='app.html';
-  var nextQS=next==='app.html'?'':'?next='+encodeURIComponent(next);
-  var checkoutURL='setup.html'+nextQS;  // payment is switched off for now: sign-up leads to the Get ready setup
+  var q=new URLSearchParams(location.search), next=q.get('next')||'app';
+  if(!/^[a-z0-9_.-]+(\?[^#]*)?$/i.test(next)||next.indexOf('//')>-1) next='app';
+  var nextQS=next==='app'?'':'?next='+encodeURIComponent(next);
+  var checkoutURL='setup'+nextQS;  // payment is switched off for now: sign-up leads to the Get ready setup
   var busy=false;
   function note(kind,text){var n=$('note');n.innerHTML='';if(!text)return;var d=document.createElement('div');d.className='msg '+kind;d.textContent=text;n.appendChild(d)}
 

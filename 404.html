@@ -19,7 +19,7 @@
 <style id="stickynav">.nav{position:sticky;top:0;z-index:60;background:var(--bg,#0d0b16);box-shadow:0 0 0 100vmax var(--bg,#0d0b16);clip-path:inset(0 -100vmax)}.navl{display:flex;align-items:center;gap:4px}.navback{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:-10px;border-radius:50%;color:var(--text,#f7f3ff);font-size:22px;line-height:1;text-decoration:none!important}.navback:hover{background:rgba(255,255,255,.08)}</style>
 </head>
 <body>
-<header class="nav"><span class="navl"><a class="navback" href="index.html" aria-label="Back">←</a><a class="brand" href="index.html" aria-label="NodeTray home">Node<span>Tray</span></a></span></header>
+<header class="nav"><span class="navl"><a class="navback" href="/" aria-label="Back">←</a><a class="brand" href="/" aria-label="NodeTray home">Node<span>Tray</span></a></span></header>
 <main class="center"><div class="card" id="card"><div class="muted">Checking your invitation…</div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -30,7 +30,7 @@
   if(location.pathname.indexOf('/join/')<0) return invalid('We couldn\'t find that page.','Page not found');
   var code=NT.codeFromInput(location.pathname.split('/join/')[1]||new URLSearchParams(location.search).get('c')||'');
   function invalid(msg,t){
-    card.innerHTML='<h1>'+(t||'This invitation can\'t be used')+'</h1><p class="muted">'+NT.esc(msg||'It may already have been used, cancelled or expired. Ask your date to send you a new one. Each invitation works only once.')+'</p><a class="btn primary wide" href="index.html">Go to NodeTray</a>';
+    card.innerHTML='<h1>'+(t||'This invitation can\'t be used')+'</h1><p class="muted">'+NT.esc(msg||'It may already have been used, cancelled or expired. Ask your date to send you a new one. Each invitation works only once.')+'</p><a class="btn primary wide" href="/">Go to NodeTray</a>';
   }
   if(!NT.configured()) return invalid('This site is not connected yet. Add your Supabase details to config.js.');
   if(!code) return invalid('This link is missing its invitation code.');
@@ -78,7 +78,7 @@
     f.innerHTML=(mode==='signup'?'<label class="field"><span>Full name</span><input name="fullname" required autocomplete="name" placeholder="Your full name"></label>':'')+
       '<label class="field"><span>Email address</span><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>'+
       '<label class="field"><span>Password</span><input name="password" type="password" required minlength="8" autocomplete="'+(mode==='signup'?'new-password':'current-password')+'" placeholder="'+(mode==='signup'?'At least 8 characters':'Your password')+'"></label>'+
-      (mode==='signup'?'<div class="photopick"><label class="pp-circle" for="invphoto" id="invprev" aria-label="Choose profile picture"><span>+</span></label><div class="pp-text"><label for="invphoto" class="pp-title">Add your profile picture</label><span class="pp-sub">Take a photo or choose one from your device</span></div><input id="invphoto" name="photo" type="file" accept="image/*"></div><p class="muted" style="margin-top:14px">By creating an account you confirm you are 18 or over and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. NodeTray is free to use. After joining you will set up screen sharing.</p>':'')+
+      (mode==='signup'?'<div class="photopick"><label class="pp-circle" for="invphoto" id="invprev" aria-label="Choose profile picture"><span>+</span></label><div class="pp-text"><label for="invphoto" class="pp-title">Add your profile picture</label><span class="pp-sub">Take a photo or choose one from your device</span></div><input id="invphoto" name="photo" type="file" accept="image/*"></div><p class="muted" style="margin-top:14px">By creating an account you confirm you are 18 or over and agree to the <a href="terms" target="_blank" rel="noopener">Terms</a> and <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>. NodeTray is free to use. After joining you will set up screen sharing.</p>':'')+
       '<button class="btn primary wide" type="submit">'+(mode==='signup'?'Create account  →':'Log in to continue')+'</button>';
     f.onsubmit=async function(e){
       e.preventDefault(); if(busy) return;

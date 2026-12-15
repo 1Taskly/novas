@@ -54,7 +54,7 @@ dt{color:var(--muted);font-size:12px;margin:0}dd{margin:0;font-size:14px;overflo
 </style>
 </head>
 <body>
-<header class="nav"><span class="navl"><a class="navback" href="app.html" aria-label="Back">←</a><a class="brand" href="index.html" aria-label="NodeTray home">Node<span>Tray</span></a></span><span class="pill">Admin</span></header>
+<header class="nav"><span class="navl"><a class="navback" href="app" aria-label="Back">←</a><a class="brand" href="/" aria-label="NodeTray home">Node<span>Tray</span></a></span><span class="pill">Admin</span></header>
 <main>
   <h1>Admin</h1>
   <p class="sub">Every sign-up, login and payment attempt, from every device. Review people and keep or delete them.</p>
@@ -82,7 +82,7 @@ dt{color:var(--muted);font-size:12px;margin:0}dd{margin:0;font-size:14px;overflo
   function gate(html){root.innerHTML='<div class="gate">'+html+'</div>'}
 
   var ses=(await sb.auth.getSession()).data.session;
-  if(!ses){gate('<h2>Log in first</h2><p class="sub">Log in with the account you use as the owner, then open this page again.</p><a class="btn primary" href="index.html#login">Log in</a>');return}
+  if(!ses){gate('<h2>Log in first</h2><p class="sub">Log in with the account you use as the owner, then open this page again.</p><a class="btn primary" href="/#login">Log in</a>');return}
   var ia=await sb.rpc('is_admin');
   if(ia.error){gate('<h2>One setup step left</h2><p class="sub">Run <b>sql/upgrade-5-test-console.sql</b> once in the Supabase SQL editor, then reload this page.</p>');return}
   if(!ia.data){

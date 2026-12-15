@@ -17,7 +17,7 @@
 <style id="stickynav">.nav{position:sticky;top:0;z-index:60;background:var(--bg,#0d0b16);box-shadow:0 0 0 100vmax var(--bg,#0d0b16);clip-path:inset(0 -100vmax)}.navl{display:flex;align-items:center;gap:4px}.navback{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:-10px;border-radius:50%;color:var(--text,#f7f3ff);font-size:22px;line-height:1;text-decoration:none!important}.navback:hover{background:rgba(255,255,255,.08)}</style>
 </head>
 <body>
-<header class="nav"><span class="navl"><a class="navback" href="app.html" aria-label="Back">←</a><a class="brand" href="app.html" aria-label="NodeTray home">Node<span>Tray</span></a></span><a class="btn secondary small" href="app.html">← Back</a></header>
+<header class="nav"><span class="navl"><a class="navback" href="app" aria-label="Back">←</a><a class="brand" href="app" aria-label="NodeTray home">Node<span>Tray</span></a></span><a class="btn secondary small" href="app">← Back</a></header>
 <main class="wrap" id="hub"><div class="muted" style="text-align:center;padding:60px 0">Opening your space…</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -25,7 +25,7 @@
 <script>
 (async function(){
   var root=document.getElementById('hub'),E=NT.esc;
-  function fail(t,s){root.innerHTML='<div class="card" style="margin:40px auto"><h1>'+E(t)+'</h1><p class="muted">'+E(s)+'</p><a class="btn primary wide" href="app.html">Back</a></div>'}
+  function fail(t,s){root.innerHTML='<div class="card" style="margin:40px auto"><h1>'+E(t)+'</h1><p class="muted">'+E(s)+'</p><a class="btn primary wide" href="app">Back</a></div>'}
   if(!NT.configured()) return fail('Not connected yet','Add your Supabase details to config.js.');
   var session=await NT.requireSession(); if(!session) return; if(!(await NT.requireCard(session))) return;
   var me=session.user.id,id=new URLSearchParams(location.search).get('id')||'';
@@ -70,17 +70,17 @@
       rc.querySelector('#tvSend').onclick=async function(){var b=this,idv=NT.cleanRemoteId(draft.id),pwv=draft.pw.trim();if(idv.length<8||!pwv){NT.toast('Enter your TeamViewer ID and password.');return}b.disabled=true;try{await NT.shareRemote(idv,pwv);NT.track('remote_updated',{remote_id:idv,invited_by:pfirst});draft={id:'',pw:'',show:false};NT.toast(pfirst+' has been notified.');render()}catch(e){NT.toast(e.message);b.disabled=false}};
     }
     card('qotd','<small>Question of the day</small><p>'+E(QS[Math.floor(Date.now()/864e5)%QS.length])+'</p>');
-    if(live){card('panel','<h2>Your date is on</h2><p class="muted">Step into the date together.</p><div class="bar"><a class="btn primary" href="date.html?id='+live.id+'">Join the date</a></div>')}
+    if(live){card('panel','<h2>Your date is on</h2><p class="muted">Step into the date together.</p><div class="bar"><a class="btn primary" href="date?id='+live.id+'">Join the date</a></div>')}
     else{
       var s=card('panel','<h2>Date again</h2><p class="muted">Pick what you feel like, then start now or choose a time.</p><div class="acts" id="planActs"></div><div class="bar"><button class="btn primary" id="goNow">Date now</button><button class="btn secondary" id="later">Schedule</button></div><div id="sch" hidden><input class="when" type="datetime-local" id="when" aria-label="Date and time"><div class="bar"><button class="btn primary small" id="okSch">Confirm</button></div></div>');
       NT.actCards(s.querySelector('#planActs'),pick,function(k){pick=k});
-      s.querySelector('#goNow').onclick=async function(){this.disabled=true;var n=await sb.from('dates').insert({room_id:id,created_by:me,activity:pick,started_at:new Date().toISOString(),activities:[pick]}).select('id').single();if(n.error){NT.toast(NT.errMsg(n.error));this.disabled=false}else location.href='date.html?id='+n.data.id};
+      s.querySelector('#goNow').onclick=async function(){this.disabled=true;var n=await sb.from('dates').insert({room_id:id,created_by:me,activity:pick,started_at:new Date().toISOString(),activities:[pick]}).select('id').single();if(n.error){NT.toast(NT.errMsg(n.error));this.disabled=false}else location.href='date?id='+n.data.id};
       s.querySelector('#later').onclick=function(){s.querySelector('#sch').hidden=false};
       s.querySelector('#okSch').onclick=function(){var w=s.querySelector('#when').value;if(!w)return NT.toast('Choose a date and time.');when=w;create(false)};
     }
     if(up.length){var u=card('panel','<h2>Coming up</h2><div class="list"></div>'),l=u.querySelector('.list');
       up.forEach(function(d){var it=document.createElement('div');it.className='item';it.innerHTML='<div class="grow"><div class="t">'+trail(d)+'</div><div class="s">'+(d.scheduled_for?E(fmt(d.scheduled_for)):'Whenever you are both ready')+(d.note?' · '+E(d.note):'')+'</div></div>';
-        if(!live){var b=document.createElement('button');b.className='btn primary small';b.textContent='Open date room';b.onclick=function(){location.href='date.html?id='+d.id};it.appendChild(b)}
+        if(!live){var b=document.createElement('button');b.className='btn primary small';b.textContent='Open date room';b.onclick=function(){location.href='date?id='+d.id};it.appendChild(b)}
         var x=document.createElement('button');x.className='btn secondary small danger';x.textContent='Cancel';x.onclick=function(){upd(d.id,{ended_at:new Date().toISOString()})};it.appendChild(x);l.appendChild(it)})}
     if(past.length){var p=card('panel','<h2>Your story so far</h2><div class="list"></div>'),pl=p.querySelector('.list');
       past.forEach(function(d){var it=document.createElement('div');it.className='item';it.innerHTML='<div class="grow"><div class="t">'+trail(d)+'</div><div class="s">'+E(fmt(d.started_at))+(d.note?' · '+E(d.note):'')+'</div></div>';pl.appendChild(it)})}

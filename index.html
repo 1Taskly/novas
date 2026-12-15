@@ -123,10 +123,10 @@ h1{font-size:34px;line-height:1.05;letter-spacing:-1.8px;margin:14px 0 12px}
   <button class="btn primary" onclick="openModal('signup')">Plan a date&nbsp; →</button>
 </div></div></section>
 </main>
-<footer class="wrap footer"><div><a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a><p>Make time for real connection.</p></div><div>© <span id="year"></span> NodeTray. All rights reserved.</div><div><a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="safety.html">Safety</a></div></footer>
+<footer class="wrap footer"><div><a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a><p>Make time for real connection.</p></div><div>© <span id="year"></span> NodeTray. All rights reserved.</div><div><a href="privacy">Privacy</a> &nbsp;·&nbsp; <a href="terms">Terms</a> &nbsp;·&nbsp; <a href="safety">Safety</a></div></footer>
 <div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalbox" role="dialog" aria-modal="true" aria-labelledby="modaltitle">
   <div class="modalhead"><a class="brand" href="#top" aria-label="NodeTray home">Node<span>Tray</span></a><button class="close" onclick="closeModal()" aria-label="Close">×</button></div>
-  <div id="loginview" style="display:none"><h2 id="modaltitle2">Welcome back</h2><p class="muted">Log in to get back to your connections.</p><form id="loginform"><label class="field"><span>Email address</span><input id="loginemail" type="email" required autocomplete="email" placeholder="you@example.com"></label><label class="field"><span>Password</span><input id="loginpass" type="password" required autocomplete="current-password" placeholder="Your password"></label><button class="btn primary wide" type="submit">Log in</button></form><div class="signin">New to NodeTray? <a href="signup.html">Create an account</a></div></div>
+  <div id="loginview" style="display:none"><h2 id="modaltitle2">Welcome back</h2><p class="muted">Log in to get back to your connections.</p><form id="loginform"><label class="field"><span>Email address</span><input id="loginemail" type="email" required autocomplete="email" placeholder="you@example.com"></label><label class="field"><span>Password</span><input id="loginpass" type="password" required autocomplete="current-password" placeholder="Your password"></label><button class="btn primary wide" type="submit">Log in</button></form><div class="signin">New to NodeTray? <a href="signup">Create an account</a></div></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -134,16 +134,16 @@ h1{font-size:34px;line-height:1.05;letter-spacing:-1.8px;margin:14px 0 12px}
 <script src="nt.js"></script>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
-function openModal(mode){if(mode!=='login'){location.href='signup.html';return}document.getElementById('modalback').classList.add('show')}
+function openModal(mode){if(mode!=='login'){location.href='signup';return}document.getElementById('modalback').classList.add('show')}
 function closeModal(){document.getElementById('modalback').classList.remove('show')}
 function showLogin(e){if(e)e.preventDefault()}
-function showSignup(e){if(e)e.preventDefault();location.href='signup.html'}
+function showSignup(e){if(e)e.preventDefault();location.href='signup'}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500)}
 
 (function(){
   var back=document.getElementById('modalback'),opener=null;
   var origOpen=window.openModal,origClose=window.closeModal;
-  window.openModal=function(mode){if(mode!=='login'){location.href='signup.html';return}opener=document.activeElement;origOpen(mode);document.body.classList.add('modal-open');setTimeout(function(){var i=document.getElementById('loginemail');if(i)i.focus()},0)};
+  window.openModal=function(mode){if(mode!=='login'){location.href='signup';return}opener=document.activeElement;origOpen(mode);document.body.classList.add('modal-open');setTimeout(function(){var i=document.getElementById('loginemail');if(i)i.focus()},0)};
   window.closeModal=function(){origClose();document.body.classList.remove('modal-open');if(opener&&opener.focus)opener.focus()};
   document.addEventListener('keydown',function(e){
     if(!back.classList.contains('show'))return;
@@ -167,7 +167,7 @@ document.getElementById('loginform').addEventListener('submit',async function(e)
     var r=await sb.auth.signInWithPassword({email:document.getElementById('loginemail').value.trim(),password:document.getElementById('loginpass').value});
     if(r.error) throw r.error;
     try{await NT.track('login',null,r.data&&r.data.user)}catch(_){}
-    location.href='app.html';
+    location.href='app';
   }catch(err){toast(err.message||'Could not log you in.')}
   finally{btn.disabled=false}
 });
@@ -175,7 +175,7 @@ if(location.hash==='#login')openModal('login');
 // already signed in? point the buttons at the dashboard
 sb.auth.getSession().then(function(r){
   if(!r.data.session) return;
-  var go=function(){location.href='app.html'};
+  var go=function(){location.href='app'};
   var l=document.querySelector('.navright .secondary'),p=document.querySelector('.navright .primary');
   if(l){l.textContent='Your dates';l.onclick=go}
   if(p){p.textContent='Open dashboard';p.onclick=go}
