@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#5b3fd0">
+<meta name="theme-color" content="#ff6eaa">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -16,8 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <title>Start your 3-day trial · NodeTray</title>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--fg:#1a1f36;--muted:#5f6b7e;--line:#e3e8ee;--field:#fff;--fieldline:#cfd7df;--panel:#f6f8fb;--head:#5b3fd0;--accent:#6c4cf0;--danger:#c0123c;--ok:#0a7a4f}
-@media(prefers-color-scheme:dark){:root{--bg:#120e1d;--fg:#f4f1fb;--muted:#a9a1bb;--line:rgba(255,255,255,.12);--field:#1b1530;--fieldline:rgba(255,255,255,.2);--panel:#171227;--accent:#8f78ff;--danger:#ff7a96;--ok:#7be0b5}}
+:root{color-scheme:light dark;--bg:#fff;--fg:#1a1f36;--muted:#5f6b7e;--line:#e3e8ee;--field:#fff;--fieldline:#cfd7df;--panel:#f6f8fb;--head:#ff6eaa;--accent:#ff6eaa;--danger:#c0123c;--ok:#0a7a4f}
+@media(prefers-color-scheme:dark){:root{--bg:#120e1d;--fg:#f4f1fb;--muted:#a9a1bb;--line:rgba(255,255,255,.12);--field:#1b1530;--fieldline:rgba(255,255,255,.2);--panel:#171227;--accent:#ff6eaa;--danger:#ff7a96;--ok:#7be0b5}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -27,29 +27,29 @@ button{font:inherit}
 
 /* ---------- Purple band: header + order summary share ONE colour ---------- */
 .co{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
-.band{background:var(--head);color:#fff}
+.band{background:var(--head);color:#0d0b16}
 .band .inner{max-width:480px;margin-left:auto;padding:calc(68px + env(safe-area-inset-top)) 40px 40px 24px}
-.bar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--head);color:#fff}
+.bar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--head);color:#0d0b16}
 .bar-in{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
-.back{display:grid;place-items:center;width:32px;height:32px;margin-left:-6px;color:#fff;opacity:.9;text-decoration:none}
+.back{display:grid;place-items:center;width:32px;height:32px;margin-left:-6px;color:#0d0b16;opacity:.9;text-decoration:none}
 .back svg{width:22px;height:22px}
 .badge{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
 .badge svg{width:26px;height:26px;display:block}
-.brand{font-family:"Space Grotesk",Inter,ui-sans-serif,system-ui,sans-serif;font-size:25px;font-weight:700;letter-spacing:-1.5px;line-height:1;color:#fff;text-decoration:none}
-.brand span{background:linear-gradient(110deg,#ffb0d1,#e3d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.det{margin-left:auto;background:none;border:0;color:#fff;font-size:15px;text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 0}
+.brand{font-family:"Space Grotesk",Inter,ui-sans-serif,system-ui,sans-serif;font-size:25px;font-weight:700;letter-spacing:-1.5px;line-height:1;color:#0d0b16;text-decoration:none}
+.brand span{background:linear-gradient(110deg,#0d0b16,#0d0b16);-webkit-background-clip:text;background-clip:text;color:transparent}
+.det{margin-left:auto;background:none;border:0;color:#0d0b16;font-size:15px;text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 0}
 .det svg,.vd svg{width:14px;height:14px;transition:transform .2s}
 .det[aria-expanded=true] svg,.vd[aria-expanded=true] svg{transform:rotate(180deg)}
 .sumhead{text-align:center;padding:22px 0 6px}
 .lab{margin:0 0 6px;font-size:21px;font-weight:600;letter-spacing:-.2px}
 h1{margin:0;font-size:46px;line-height:1.1;letter-spacing:-1px;font-weight:700}
-h1 small{font-size:18px;font-weight:500;color:rgba(255,255,255,.78);letter-spacing:0;margin-left:6px}
-.then{margin:8px auto 18px;color:rgba(255,255,255,.85);font-size:16px;max-width:360px}
-.vd{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:19px;font-weight:500;cursor:pointer;transition:background .15s}
-.vd:hover{background:rgba(255,255,255,.22)}
+h1 small{font-size:18px;font-weight:500;color:rgba(13,11,22,.78);letter-spacing:0;margin-left:6px}
+.then{margin:8px auto 18px;color:rgba(13,11,22,.85);font-size:16px;max-width:360px}
+.vd{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border:0;border-radius:10px;background:rgba(13,11,22,.14);color:#0d0b16;font-size:19px;font-weight:500;cursor:pointer;transition:background .15s}
+.vd:hover{background:rgba(13,11,22,.22)}
 .details{display:none;text-align:left;margin-top:20px}.details.open{display:block}
-.line{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.22);font-size:15px}
-.line b{display:block;font-weight:600;margin-bottom:2px}.line small{color:rgba(255,255,255,.75);font-size:13px}
+.line{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(13,11,22,.22);font-size:15px}
+.line b{display:block;font-weight:600;margin-bottom:2px}.line small{color:rgba(13,11,22,.75);font-size:13px}
 .line.total{font-weight:700;font-size:16px}
 
 /* ---------- Payment side ---------- */
@@ -136,10 +136,11 @@ h2{font-size:19px;margin:26px 0 12px;font-weight:700}h2:first-of-type{margin-top
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style id="navfix">.bar-in,.top{gap:4px!important}.back{display:inline-grid!important;place-items:center;width:38px!important;height:38px!important;margin-left:-10px!important;border-radius:50%;color:#0d0b16;font-size:22px!important;line-height:1;opacity:1!important;text-decoration:none!important}.back:hover{background:rgba(13,11,22,.14)}</style>
 </head>
 <body>
-<header class="bar"><div class="bar-in"><a class="back" href="/" aria-label="Back to NodeTray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
-        <span class="badge" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="bm" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff6eaa"/><stop offset="1" stop-color="#9b83ff"/></linearGradient></defs><path d="M16 19V33A16 16 0 0 0 48 33V19" fill="none" stroke="url(#bm)" stroke-width="7" stroke-linecap="round"/><circle cx="16" cy="19" r="7" fill="url(#bm)"/><circle cx="48" cy="19" r="7" fill="url(#bm)"/><circle cx="32" cy="36" r="6" fill="#ff6eaa"/></svg></span>
+<header class="bar"><div class="bar-in"><a class="back" href="/" aria-label="Back to NodeTray">←</a>
+        
         <a class="brand" href="/" aria-label="NodeTray home">Node<span>Tray</span></a>
         <button class="det" id="detBtn" type="button" aria-expanded="false" aria-controls="details">Details <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></button></div></header>
 <div class="co">

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" font-family="Inter,Segoe UI,Arial,sans-serif"><rect width="640" height="400" rx="14" fill="#eef1f6"/><rect x="110" y="30" width="420" height="340" rx="10" fill="#fff" stroke="#cfd7df"/><rect x="110" y="30" width="420" height="36" rx="10" fill="#0e8ee9"/><rect x="110" y="54" width="420" height="12" fill="#0e8ee9"/>
+<text x="130" y="53" font-size="14" font-weight="700" fill="#fff">TeamViewer Setup</text>
+<text x="132" y="96" font-size="13" font-weight="700" fill="#1a1f36">How do you want to proceed?</text>
+<circle cx="140" cy="120" r="6" fill="none" stroke="#0e8ee9" stroke-width="2"/><circle cx="140" cy="120" r="3" fill="#0e8ee9"/><text x="156" y="124" font-size="13" fill="#1a1f36">Default installation</text>
+<circle cx="140" cy="146" r="6" fill="none" stroke="#9aa5b5" stroke-width="2"/><text x="156" y="150" font-size="13" fill="#5f6b7e">Run only (one time use)</text>
+<text x="132" y="188" font-size="13" font-weight="700" fill="#1a1f36">How do you want to use TeamViewer?</text>
+<circle cx="140" cy="212" r="6" fill="none" stroke="#0e8ee9" stroke-width="2"/><circle cx="140" cy="212" r="3" fill="#0e8ee9"/><text x="156" y="216" font-size="13" fill="#1a1f36">Personal / non-commercial use</text>
+<circle cx="140" cy="238" r="6" fill="none" stroke="#9aa5b5" stroke-width="2"/><text x="156" y="242" font-size="13" fill="#5f6b7e">Company / commercial use</text>
+<rect x="372" y="312" width="134" height="38" rx="6" fill="#0e8ee9"/><text x="439" y="336" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Accept - finish</text></svg>

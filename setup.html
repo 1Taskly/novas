@@ -19,7 +19,7 @@
 <style>
 html{background:#0d0b16}body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(255,110,170,.16),transparent),radial-gradient(700px 500px at 100% 100%,rgba(155,131,255,.14),transparent),var(--bg)}
 main{max-width:560px;margin:auto;padding:22px 18px calc(48px + env(safe-area-inset-bottom))}
-.steps{display:flex;gap:8px;margin:4px 0 22px}.steps i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.12)}.steps i.on{background:linear-gradient(90deg,var(--pink),#b58cff)}
+.steps{display:flex;gap:8px;margin:4px 0 22px}.steps i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.12)}.steps i.on{background:var(--pink)}
 h1{font-size:30px;letter-spacing:-1.2px;margin:0 0 8px;line-height:1.1}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:26px}
 .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 6px}
@@ -33,10 +33,7 @@ ol.how li:before{content:counter(s);flex:none;width:26px;height:26px;border-radi
 .chk{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border-radius:16px;background:rgba(255,255,255,.05);cursor:pointer;line-height:1.5;font-size:14.5px}
 .chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#ff6eaa}
 [hidden]{display:none!important}
-.shot{position:relative;margin:10px 0 2px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eef1f6}.shot img{display:block;width:100%;height:auto}
-.shot .ring{position:absolute;border:3px solid #ff3d6e;border-radius:50%;box-shadow:0 0 0 3px rgba(255,61,110,.28);animation:rp 1.8s ease-in-out infinite;pointer-events:none}
-@keyframes rp{50%{box-shadow:0 0 0 8px rgba(255,61,110,.12)}}.shot small{position:absolute;right:8px;bottom:6px;font-size:10px;color:#6b7280;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px}
-ol.how li{flex-wrap:wrap}ol.how li>span{flex:1;min-width:0}ol.how li .shot{flex-basis:100%;margin-left:38px}
+ol.how li>span{flex:1;min-width:0}
 .rem{margin-top:20px;padding:18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .rem .field:first-of-type{margin-top:10px}.pw{display:flex;gap:8px;align-items:center}.pw input{flex:1;min-width:0}
 .rem .hint{font-size:13px;line-height:1.5;margin:12px 0 0}
@@ -82,11 +79,9 @@ ol.how li{flex-wrap:wrap}ol.how li>span{flex:1;min-width:0}ol.how li .shot{flex-
   function stepInstall(){
     if(NT.isMobile())return stepMobile();
     $('s2').className='';
-    var html='<p class="k">Step 1 of 2</p><h1>Install '+E(name)+'</h1><p class="muted">'+(invited?E(hostName)+' is waiting for you. ':'')+'It takes a couple of minutes.</p>';
-    if(app.downloadUrl)html+='<div class="btns"><a class="btn primary wide" id="dl" href="'+E(app.downloadUrl)+'" target="_blank" rel="noopener">Download '+E(name)+'</a></div>';
-    var shots=((app.shots||{})[plat]||(app.shots||{}).all)||{};
-    function pic(i){var sh=shots[i];if(!sh)return '';return '<div class="shot"><img src="'+E(sh.src)+'" alt="Step '+(i+1)+' picture" loading="lazy">'+(sh.rings||[]).map(function(g){return '<span class="ring" style="left:'+g.x+'%;top:'+g.y+'%;width:'+g.w+'%;height:'+g.h+'%"></span>'}).join('')+'<small>Illustration. Yours may look slightly different.</small></div>'}
-    html+='<ol class="how">'+(list.length?list.map(function(t,i){return '<li><span>'+E(sub(t))+'</span>'+pic(i)+'</li>'}).join(''):'<li><span>Instructions are coming soon.</span></li>')+'</ol>';
+    var html='<p class="k">Step 1 of 2</p><h1>Set up '+E(name)+'</h1><p class="muted">'+(invited?E(hostName)+' is waiting for you. ':'')+'It takes a couple of minutes.</p>';
+    if(app.downloadUrl)html+='<div class="btns"><a class="btn primary wide" id="dl" href="'+E(app.downloadUrl)+'" target="_blank" rel="noopener">'+E(app.downloadLabel||('Download '+name))+'</a></div>';
+    html+='<ol class="how">'+(list.length?list.map(function(t,i){return '<li><span>'+E(sub(t))+'</span></li>'}).join(''):'<li><span>Instructions are coming soon.</span></li>')+'</ol>';
     html+='<div class="rem"><p class="k">Your '+E(name)+' details</p>'
       +'<label class="field"><span>'+E(name)+' ID</span><input id="rid" inputmode="numeric" autocomplete="off" placeholder="123 456 789" value="'+E(mine?NT.fmtRemoteId(mine.remote_id):'')+'"></label>'
       +'<label class="field"><span>Password</span><div class="pw"><input id="rpw" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Password"><button class="btn secondary small" id="showpw" type="button">Show</button></div></label>'

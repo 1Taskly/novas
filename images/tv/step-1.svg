@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" font-family="Inter,Segoe UI,Arial,sans-serif"><rect width="640" height="400" rx="14" fill="#eef1f6"/><rect x="0" y="0" width="640" height="38" rx="14" fill="#d9dee8"/><rect x="0" y="24" width="640" height="14" fill="#d9dee8"/>
+<circle cx="22" cy="19" r="5" fill="#ff6b6b"/><circle cx="40" cy="19" r="5" fill="#ffc542"/><circle cx="58" cy="19" r="5" fill="#3ddc84"/>
+<rect x="90" y="9" width="420" height="20" rx="10" fill="#fff"/><text x="106" y="24" font-size="11" fill="#5f6b7e">teamviewer.com/en/download</text>
+<rect x="0" y="38" width="640" height="46" fill="#0e8ee9"/><text x="24" y="68" font-size="18" font-weight="700" fill="#fff">TeamViewer</text>
+<text x="320" y="140" font-size="26" font-weight="700" fill="#1a1f36" text-anchor="middle">Download TeamViewer</text>
+<text x="320" y="168" font-size="13" fill="#5f6b7e" text-anchor="middle">Your device is detected automatically</text>
+<rect x="215" y="200" width="210" height="52" rx="8" fill="#0e8ee9"/><text x="320" y="232" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Download</text>
+<text x="320" y="292" font-size="12" fill="#8a94a6" text-anchor="middle">Free for personal use</text></svg>

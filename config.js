@@ -73,38 +73,22 @@ var TEAMVIEWER = {
   downloadUrl: 'https://www.teamviewer.com/en/download/',
   steps: {
     all: [
-      'Press Download above, then open the file you get.',
-      'Install it. If asked, choose Personal / non-commercial use, then Accept - finish.',
-      'Your ID and password are on the main screen.',
-      'Type them in the boxes below and press Continue. Keep TeamViewer open on date night.'
-    ],
-    windows: [
-      'Press Download above, then open the file you get.',
-      'Install it. If asked, choose Personal / non-commercial use, then Accept - finish.',
-      'Your ID and password are on the main screen.',
-      'Type them in the boxes below and press Continue. Keep TeamViewer open on date night.'
+      'Press the Download TeamViewer button at the top of this page. It opens the TeamViewer website.',
+      'On the TeamViewer page, press the Download Quick Support button, then open the file you get (TeamViewerQS). There is nothing to install.',
+      'If asked, press Run or Open, then Accept the terms.',
+      'Wait a few seconds until the Quick Support window shows Your ID and Password.',
+      'Type the ID (9 or 10 digits) into the ID box below.',
+      'Type the password into the Password box below and press Continue. Keep Quick Support open on date night.'
     ],
     mac: [
-      'Press Download above, then open the file you get.',
-      'Follow the installer. If your Mac asks, allow TeamViewer in System Settings, Privacy and Security (Screen Recording and Accessibility).',
-      'Your ID and password are on the main screen.',
-      'Type them in the boxes below and press Continue. Keep TeamViewer open on date night.'
+      'Press the Download TeamViewer button at the top of this page. It opens the TeamViewer website.',
+      'On the TeamViewer page, press the Download Quick Support button, then open the file you get (TeamViewerQS). There is nothing to install.',
+      'If your Mac asks, allow it in System Settings, Privacy and Security (Screen Recording and Accessibility), then reopen Quick Support.',
+      'Wait a few seconds until the Quick Support window shows Your ID and Password.',
+      'Type the ID (9 or 10 digits) into the ID box below.',
+      'Type the password into the Password box below and press Continue. Keep Quick Support open on date night.'
     ],
     android: [], ios: []
-  },
-  // A picture under a step, with the thing to press or read circled.
-  // To use your own real screenshots: put the PNG in images/tv/ and change "src".
-  // ring: x, y, w, h are percentages of the picture (0 to 100).
-  shots: {
-    all: {
-      0: { src: 'images/tv/step-1.svg', rings: [{x:32.0,y:48.0,w:35.9,h:17.0}] },
-      1: { src: 'images/tv/step-2.svg', rings: [{x:20.0,y:49.5,w:35.9,h:7.0}, {x:56.6,y:76.0,w:24.1,h:13.5}] },
-      2: { src: 'images/tv/step-3.svg', rings: [{x:12.5,y:29.5,w:31.2,h:31.0}] }
-    },
-    mac: {
-      0: { src: 'images/tv/step-1.svg', rings: [{x:32.0,y:48.0,w:35.9,h:17.0}] },
-      2: { src: 'images/tv/step-3.svg', rings: [{x:12.5,y:29.5,w:31.2,h:31.0}] }
-    }
   },
   // How long the "getting your date ready" screen runs. Each visit picks a random time between these (minutes). The screen shows the real time left, not a shorter made-up one.
   prepMinMinutes: 30,
